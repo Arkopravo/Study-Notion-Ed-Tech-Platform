@@ -7,6 +7,6 @@ exports.connect = () => {
     .catch((error) => {
         console.log("Db Connection Failed");
         console.error(error);
-        process.exit(1);    // Program exited due to an error
+        process.exit(1);    // Program exited due to an error [1 -> error, 0 -> successfull]
     })
 };
