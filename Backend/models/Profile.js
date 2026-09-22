@@ -1,22 +1,18 @@
 const mongoose = require("mongoose");
 
 
-const profileSchema = new mongoose.Schema({
-    gender: {
-        type: String,
+const courseProgress = new mongoose.Schema({
+    courseID: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Course",
     },
-    dateOfBirth: {
-        type: String,
-    },
-    about: {
-        type: String,
-        trim: true,
-    },
-    contactNumber: {
-        type: Number,
-        trim: true,
-    },
+    completedVideos: [
+        {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "SubSection",
+        }
+    ]
 });
 
 
-module.exports = mongoose.model("Profile", profileSchema);
+module.exports = mongoose.model("CourseProgress", courseProgress);
