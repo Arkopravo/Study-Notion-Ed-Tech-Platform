@@ -7,7 +7,7 @@ exports.sendOTP = async(req, res) => {
     try {
         const {email} = req.body;
 
-        const checkUserPresent = await User.findOne(email);
+        const checkUserPresent = await User.findOne({email});
         if(checkUserPresent) {
             return res.status(401).json({
                 success: false, 
@@ -15,7 +15,7 @@ exports.sendOTP = async(req, res) => {
             })
         }
 
-        var otp = OTPGenerator.generate(6, {
+        let otp = OTPGenerator.generate(6, {
             upperCaseAlphabets: false,
             lowerCaseAlphabets: false,
             specialChars: false
@@ -23,7 +23,7 @@ exports.sendOTP = async(req, res) => {
         console.log("OTP generated = ",otp);
 
         // check if this otp already exists
-        const result = await otp.findOne({otp: otp});
+        const result = await OTP.findOne({otp: otp});
         while(result) {
             otp = OTPGenerator.generate(6, {
                 upperCaseAlphabets: false,
