@@ -3,6 +3,8 @@ const OTP = require("../models/OTP");
 const OTPGenerator = require("otp-generator");
 const bcrypt = require("bcrypt");
 const Profile = require("../models/Profile");
+const jwt = require("jsonwebtoken");
+require("dotenv").config();
 
 // send OTP
 exports.sendOTP = async (req, res) => {
@@ -155,10 +157,72 @@ exports.signUp = async (req, res) => {
       user: safeUser,
     });
   } catch (error) {
-    console.log("Error at send otp auth controller");
+    console.log("Error at Sign up auth controller");
     return res.status(500).json({
       success: false,
-      message: "Failed to send OTP. Please try again",
+      message: "Failed to Sign up. Please try again",
+    });
+  }
+};
+
+// login
+exports.login = async (req, res) => {
+  try {
+    const { email, password } = req.body;
+    if (!email || !password) {
+      return res.status(403).json({
+        success: false,
+        message: "All fields are required",
+      });
+    }
+
+    let normalizeEmail = email.trim().toLowerCase();
+    const existingUser = await User.findOne({ email: normalizeEmail }).populate(
+      "additionalDetails",
+    );
+    if (!existingUser) {
+      return res.status(403).json({
+        success: false,
+        message: "No user found. Please SignUp",
+      });
+    }
+
+    let passCheck = await bcrypt.compare(password, existingUser.password);
+    if (!passCheck) {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid email or password",
+      });
+    }
+
+    // create JWT
+    const payload = {
+      email: existingUser.email,
+      id: existingUser._id,
+      role: existingUser.accountType,
+    };
+    const token = jwt.sign(payload, process.env.JWT_SECRET, {
+      expiresIn: "2h",
+    });
+    existingUser.token = token;
+    existingUser.password = undefined;
+
+    // create cookies
+    const options = {
+      expires: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
+      httpOnly: true,
+    };
+    return res.cookie("token", token, options).status(200).json({
+      success: true,
+      token,
+      existingUser,
+      message: "Logged in successfully",
+    });
+  } catch (error) {
+    console.log("Error at send login auth controller");
+    return res.status(500).json({
+      success: false,
+      message: "Failed to Login. Please try again",
     });
   }
 };
