@@ -1,6 +1,8 @@
 const User = require("../models/User");
 const OTP = require("../models/OTP");
 const OTPGenerator = require('otp-generator');
+const bcrypt = require("bcrypt");
+const Profile = require("../models/Profile");
 
 // send OTP
 exports.sendOTP = async(req, res) => {
@@ -51,3 +53,73 @@ exports.sendOTP = async(req, res) => {
         })
     }
 }
+
+// sign up
+exports.signUp = async(req, res) => {
+    try {
+        const {firstName, lastName, email, password, confirmPassword, accountType, contactNumber, otp} = req.body();
+        if(!firstName || !lastName || !email || !password || !confirmPassword || !otp) {
+            return res.status(403).json({
+                success: false,
+                message: "All fields are required",
+            });
+        }
+
+        if(password !== confirmPassword) {
+            return res.status(400).json({
+                success: false,
+                message: "Password and Confirm password doesnot match",
+            });
+        }
+
+        let existingUser = User.findOne({email});
+        if(existingUser) {
+            return res.status(400).json({
+                success: false,
+                message: "User already exixts",
+            });
+        }
+
+        let recentOTP = await OTP.find({email}).sort({createdAt: -1}).limit(1);
+        console.log("Recent OTP = ", recentOTP);
+        if(recentOTP.length === 0) {
+            return res.status(400).json({
+                success: false,
+                message: "OTP not found",
+            });
+        }
+
+        if(otp !== recentOTP.otp) {
+            return res.status(400).json({
+                success: false,
+                message: "OTP doesnot match",
+            });
+        }
+
+        const hashedPassword = await bcrypt.hash(password, 10);
+
+        let profileDetails = await Profile.create({
+            gender: null,
+            dateOfBirth: null,
+            about: null,
+            contactNumber: null
+        });
+
+        const user = await User.create({
+            firstName, lastName, email, password: hashedPassword, additionalDetails: profileDetails._id, accountType, contactNumber, image: `https://api.dicebear.com/10.x/initials/svg?seed=${firstName} ${lastName}`
+        })
+
+        return res.status(200).json({
+            success: true, 
+            message: "User is registered successfully",
+            user
+        })
+    } catch(error) {
+        console.log("Error at send otp auth controller");
+        return res.status(500).json({
+            success: false, 
+            message: "Failed to send OTP. Please try again"
+        })
+    }
+}
+
