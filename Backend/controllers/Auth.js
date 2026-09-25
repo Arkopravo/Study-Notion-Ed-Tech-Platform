@@ -23,7 +23,7 @@ exports.sendOTP = async(req, res) => {
         console.log("OTP generated = ",otp);
 
         // check if this otp already exists
-        const result = await OTP.findOne({otp: otp});
+        let result = await OTP.findOne({otp: otp});
         while(result) {
             otp = OTPGenerator.generate(6, {
                 upperCaseAlphabets: false,
