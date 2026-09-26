@@ -55,7 +55,7 @@ exports.resetPassword = async (req, res) => {
     try {
         const {password, confirmPassword, token} = req.body;
         if (!password || !confirmPassword || !token) {
-            return res.status(403).json({
+            return res.status(400).json({
                 success: false,
                 message: "All fields are required",
             });
@@ -95,7 +95,7 @@ exports.resetPassword = async (req, res) => {
             message: "password reset successful",
         });
     } catch (error) {
-        console.log("Error at reset Password controller");
+        console.log("Error at resetPassword controller");
         return res.status(500).json({
             success: false,
             message: "Failed to reset Password. Please try again",
