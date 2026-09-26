@@ -231,17 +231,69 @@ exports.login = async (req, res) => {
 // change Password
 exports.changePassword = async (req, res) => {
   try {
-    // get data from req body
-
     // get old password, new password, confirm new password
+    const { oldPassword, newPassword, confirmNewPassword } = req.body;
 
     // validation
+    if (!oldPassword || !newPassword || !confirmNewPassword) {
+      return res.status(400).json({
+        success: false,
+        message: "All fields are required"
+      })
+    }
+
+    // check newPassword and confirmNewPassword match
+    if (confirmNewPassword !== newPassword) {
+      return res.status(400).json({
+        success: false,
+        message: "newPassword and confirm newPassword doesnot match"
+      })
+    }
 
     //update password in db
+    const userId = req.user.id;
+    const user = await User.findById(userId);
+    if (!user) {
+      return res.status(404).json({
+        success: false, message: "User not found",
+      });
+    }
+
+    // Compare old password with hashed password 
+    const isPasswordCorrect = await bcrypt.compare(oldPassword, user.password);
+    if (!isPasswordCorrect) {
+      return res.status(401).json({
+        success: false, message: "Old password is incorrect",
+      });
+    }
+
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+    user.password = hashedPassword;
+    await user.save();
 
     // send mail "password updated"
+    try { 
+      const mailResponse = await mailSender ( 
+        user.email, "Password Changed Successfully - Ed-Tech Platform", 
+        ` <div> <h2>Password Changed Successfully</h2> 
+            <p>Hello ${user.firstName},</p> 
+            <p> Your password for your Ed-Tech Platform account has been changed successfully.</p> 
+            <p> If you made this change, you can safely ignore this email. </p> 
+            <p> If you did not change your password, please contact our support team immediately. </p><br> 
+            <p>Regards,</p> 
+            <p><strong>Ed-Tech Platform Team</strong></p> 
+          </div> ` 
+      ); 
+      console.log("Password update mail response:", mailResponse); 
+    } catch (emailError) { 
+      // Password was already changed successfully 
+      console.error( "Password changed but email could not be sent:", emailError ); 
+    }
 
     // return response
+    return res.status(200).json({
+      success: true, message: "Password changed successfully",
+    });
   } catch (error) {
     console.log("Error at change password auth controller");
     return res.status(500).json({
