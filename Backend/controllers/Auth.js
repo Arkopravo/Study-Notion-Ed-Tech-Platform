@@ -226,3 +226,27 @@ exports.login = async (req, res) => {
     });
   }
 };
+
+
+// change Password
+exports.changePassword = async (req, res) => {
+  try {
+    // get data from req body
+
+    // get old password, new password, confirm new password
+
+    // validation
+
+    //update password in db
+
+    // send mail "password updated"
+
+    // return response
+  } catch (error) {
+    console.log("Error at change password auth controller");
+    return res.status(500).json({
+      success: false,
+      message: "Failed to Change password. Please try again",
+    });
+  }
+}
