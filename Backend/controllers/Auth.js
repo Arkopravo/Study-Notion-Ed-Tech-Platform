@@ -199,7 +199,7 @@ exports.login = async (req, res) => {
     const payload = {
       email: existingUser.email,
       id: existingUser._id,
-      role: existingUser.accountType,
+      accountType: existingUser.accountType,
     };
     const token = jwt.sign(payload, process.env.JWT_SECRET, {
       expiresIn: "2h",
