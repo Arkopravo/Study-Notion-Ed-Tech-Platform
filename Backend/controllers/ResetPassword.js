@@ -1,51 +1,104 @@
 const User = require("../models/User");
 const mailSender = require("../utils/mailSender");
 const crypto = require('crypto');
+const bcrypt = require('bcrypt');
 
 
-exports.resetPasswordToken = async(req, res) => {
+exports.resetPasswordToken = async (req, res) => {
     try {
         const email = req.body.email;
-            if (!email) {
-              return res.status(403).json({
+        if (!email) {
+            return res.status(403).json({
                 success: false,
                 message: "All fields are required",
-              });
-            }
-        
-            let normalizeEmail = email.trim().toLowerCase();
-            const existingUser = await User.findOne({ email: normalizeEmail })
-            if (!existingUser) {
-              return res.status(403).json({
+            });
+        }
+
+        let normalizeEmail = email.trim().toLowerCase();
+        const existingUser = await User.findOne({ email: normalizeEmail })
+        if (!existingUser) {
+            return res.status(403).json({
                 success: false,
                 message: "No user found. Please SignUp",
-              });
-            }
+            });
+        }
 
-            const token = crypto.randomUUID();
-            const updatedDetails = await User.findOneAndUpdate(
-                {email: normalizeEmail},
-                {
-                    token: token,
-                    resetPasswordExpires: Date.now() + 5*60*1000,
-                },
-                {new: true}
-            );
+        const token = crypto.randomUUID();
+        const updatedDetails = await User.findOneAndUpdate(
+            { email: normalizeEmail },
+            {
+                token: token,
+                resetPasswordExpires: Date.now() + 5 * 60 * 1000,
+            },
+            { new: true }
+        );
 
-            // change the front end url to env file and use process.env
-            const url = `http://localhost:3000/update-password/${token}`;
+        // change the front end url to env file and use process.env
+        const url = `http://localhost:3000/update-password/${token}`;
 
-            await mailSender(normalizeEmail, "Password reset link", `Link: ${url}`);
+        await mailSender(normalizeEmail, "Password reset link", `Link: ${url}`);
 
-            return res.status(200).json({
+        return res.status(200).json({
             success: true,
             message: "email sent for password reset",
         });
-    } catch(error) {
+    } catch (error) {
         console.log("Error at resetPasswordToken controller");
         return res.status(500).json({
             success: false,
             message: "Failed to generate reset Password Token. Please try again",
+        });
+    }
+}
+
+exports.resetPassword = async (req, res) => {
+    try {
+        const {password, confirmPassword, token} = req.body;
+        if (!password || !confirmPassword || !token) {
+            return res.status(403).json({
+                success: false,
+                message: "All fields are required",
+            });
+        }
+
+        if(password !== confirmPassword) {
+            return res.status(403).json({
+                success: false,
+                message: "password and confirmPassword doen not match",
+            });
+        }
+
+        const userDetails = await User.findOne({ token: token })
+        if (!userDetails) {
+            return res.status(403).json({
+                success: false,
+                message: "Token is invalid",
+            });
+        }
+
+        if(Date.now() > userDetails.resetPasswordExpires) {
+            return res.status(403).json({
+                success: false,
+                message: "Token is expired",
+            });
+        }
+
+        const hashedPassword = await bcrypt.hash(password, 10);
+        await User.findOneAndUpdate(
+            {token: token},
+            {password: hashedPassword},
+            {new: true}
+        )
+
+        return res.status(200).json({
+            success: true,
+            message: "password reset successful",
+        });
+    } catch (error) {
+        console.log("Error at reset Password controller");
+        return res.status(500).json({
+            success: false,
+            message: "Failed to reset Password. Please try again",
         });
     }
 }
