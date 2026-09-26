@@ -4,6 +4,7 @@ const OTPGenerator = require("otp-generator");
 const bcrypt = require("bcrypt");
 const Profile = require("../models/Profile");
 const jwt = require("jsonwebtoken");
+const mailSender = require("../utils/mailSender");
 require("dotenv").config();
 
 // send OTP
@@ -250,7 +251,6 @@ exports.changePassword = async (req, res) => {
       })
     }
 
-    //update password in db
     const userId = req.user.id;
     const user = await User.findById(userId);
     if (!user) {
@@ -281,8 +281,7 @@ exports.changePassword = async (req, res) => {
             <p> If you made this change, you can safely ignore this email. </p> 
             <p> If you did not change your password, please contact our support team immediately. </p><br> 
             <p>Regards,</p> 
-            <p><strong>Ed-Tech Platform Team</strong></p> 
-          </div> ` 
+            <p><strong>Ed-Tech Platform Team</strong></p>           </div> ` 
       ); 
       console.log("Password update mail response:", mailResponse); 
     } catch (emailError) { 
