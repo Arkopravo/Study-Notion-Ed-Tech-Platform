@@ -17,7 +17,7 @@ exports.createTag = async (req, res) => {
         console.log("tag Details -> ", tagDetails);
 
         return res.status(200).json({
-            success: false,
+            success: true,
             message: "Tag creation successfully",
             tagDetails,
         });
@@ -38,7 +38,7 @@ exports.showAllTags = async (req, res) => {
         );
 
         return res.status(200).json({
-            success: false,
+            success: true,
             message: "All tags returned successfully",
             allTags,
         });

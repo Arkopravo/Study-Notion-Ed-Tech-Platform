@@ -272,26 +272,27 @@ exports.changePassword = async (req, res) => {
     await user.save();
 
     // send mail "password updated"
-    try { 
-      const mailResponse = await mailSender ( 
-        user.email, "Password Changed Successfully - Ed-Tech Platform", 
+    try {
+      const mailResponse = await mailSender(
+        user.email, "Password Changed Successfully - Ed-Tech Platform",
         ` <div> <h2>Password Changed Successfully</h2> 
             <p>Hello ${user.firstName},</p> 
             <p> Your password for your Ed-Tech Platform account has been changed successfully.</p> 
             <p> If you made this change, you can safely ignore this email. </p> 
             <p> If you did not change your password, please contact our support team immediately. </p><br> 
             <p>Regards,</p> 
-            <p><strong>Ed-Tech Platform Team</strong></p>           </div> ` 
-      ); 
-      console.log("Password update mail response:", mailResponse); 
-    } catch (emailError) { 
+            <p><strong>Ed-Tech Platform Team</strong></p>           </div> `
+      );
+      console.log("Password update mail response:", mailResponse);
+    } catch (emailError) {
       // Password was already changed successfully 
-      console.error( "Password changed but email could not be sent:", emailError ); 
+      console.error("Password changed but email could not be sent:", emailError);
     }
 
     // return response
     return res.status(200).json({
-      success: true, message: "Password changed successfully",
+      success: true,
+      message: "Password changed successfully",
     });
   } catch (error) {
     console.log("Error at change password auth controller");
