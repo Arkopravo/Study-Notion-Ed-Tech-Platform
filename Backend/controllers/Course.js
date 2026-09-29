@@ -78,10 +78,11 @@ exports.createCourse = async (req, res) => {
 exports.getAllCourses = async (req, res) => {
     try {
         
+        const allCourse = Course.find({});
         return res.status(200).json({
             success: true,
             message: "All  courses fetched",
-            allTags,
+            allCourse,
         });
     } catch (error) {
         console.log("Error at get All Courses controller");
