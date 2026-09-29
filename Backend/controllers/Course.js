@@ -76,9 +76,20 @@ exports.createCourse = async (req, res) => {
 
 
 exports.getAllCourses = async (req, res) => {
-    try {
+    try {  
+        const allCourse = Course.find(
+            {},
+            {
+                courseName: true,
+                price: true,
+                thumbnail: true,
+                instructor: true,
+                ratingAndReviews: true,
+                studentsEnrolled: true,
+            },
+        )
+        .populate("instructor").exec();
         
-        const allCourse = Course.find({});
         return res.status(200).json({
             success: true,
             message: "All  courses fetched",
