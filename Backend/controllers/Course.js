@@ -77,7 +77,7 @@ exports.createCourse = async (req, res) => {
 
 exports.getAllCourses = async (req, res) => {
     try {  
-        const allCourse = Course.find(
+        const allCourse = await Course.find(
             {},
             {
                 courseName: true,
@@ -89,11 +89,11 @@ exports.getAllCourses = async (req, res) => {
             },
         )
         .populate("instructor").exec();
-        
+
         return res.status(200).json({
             success: true,
             message: "All  courses fetched",
-            allCourse,
+            data: allCourse,
         });
     } catch (error) {
         console.log("Error at get All Courses controller");
