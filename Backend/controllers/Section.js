@@ -107,7 +107,8 @@ exports.deleteSection = async (req, res) => {
 
 exports.getAllSection = async (req, res) => {
     try {
-        const allSections = await Section.find().populate("subSection").exec();   // find -> return an array
+        // const allSections = await Section.find().populate("subSection").exec();   // find -> return an array
+        const allSections = await Section.find();  
         if(allSections.length === 0) {
             return res.status(400).json({
                 success: false,
