@@ -5,7 +5,7 @@ const { uploadImageToCloudinary } = require("../utils/imageUploader");
 require("dotenv").config();
 
 
-exports.createCourse = async (req, res) => {
+exports.createCourse = async (req, res) => { 
     try {
         //  fetch details
         const {courseName, courseDescription, whatYouWillLearn, price, tag} = req.body;
@@ -54,7 +54,7 @@ exports.createCourse = async (req, res) => {
 
         // add the new user to schema of the instructor
         await User.findByIdAndUpdate(
-            {_id: instructorDetails},
+            {_id: instructorDetails._id},
             {$push: {courses: newCourse._id}},
             {new: true}
         );
@@ -69,26 +69,14 @@ exports.createCourse = async (req, res) => {
         return res.status(500).json({
             success: false,
             message: "Failed to create Course. Please try again",
+            error: error.message
         });
     }
 };
 
-
-
 exports.getAllCourses = async (req, res) => {
     try {  
-        const allCourse = await Course.find(
-            {},
-            {
-                courseName: true,
-                price: true,
-                thumbnail: true,
-                instructor: true,
-                ratingAndReviews: true,
-                studentsEnrolled: true,
-            },
-        )
-        .populate("instructor").exec();
+        const allCourse = await Course.find({});
 
         return res.status(200).json({
             success: true,
@@ -100,6 +88,7 @@ exports.getAllCourses = async (req, res) => {
         return res.status(500).json({
             success: false,
             message: "Failed to get All Course. Please try again",
+            error: error.message
         });
     }
 };

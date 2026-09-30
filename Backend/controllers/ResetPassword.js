@@ -47,6 +47,7 @@ exports.resetPasswordToken = async (req, res) => {
         return res.status(500).json({
             success: false,
             message: "Failed to generate reset Password Token. Please try again",
+            error: error.message
         });
     }
 }
@@ -99,6 +100,7 @@ exports.resetPassword = async (req, res) => {
         return res.status(500).json({
             success: false,
             message: "Failed to reset Password. Please try again",
+            error: error.message
         });
     }
 }

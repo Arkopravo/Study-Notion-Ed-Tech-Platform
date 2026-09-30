@@ -53,6 +53,7 @@ exports.sendOTP = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "Failed to send OTP. Please try again",
+      error: error.message
     });
   }
 };
@@ -162,6 +163,7 @@ exports.signUp = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "Failed to Sign up. Please try again",
+      error: error.message
     });
   }
 };
@@ -213,6 +215,7 @@ exports.login = async (req, res) => {
       expires: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
       httpOnly: true,
     };
+    
     return res.cookie("token", token, options).status(200).json({
       success: true,
       token,
@@ -224,6 +227,7 @@ exports.login = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "Failed to Login. Please try again",
+      error: error.message
     });
   }
 };
@@ -299,6 +303,7 @@ exports.changePassword = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "Failed to Change password. Please try again",
+      error: error.message
     });
   }
 }

@@ -26,6 +26,7 @@ exports.createTag = async (req, res) => {
         return res.status(500).json({
             success: false,
             message: "Failed to create tags. Please try again",
+            error: error.message
         });
     }
 };
@@ -47,6 +48,7 @@ exports.showAllTags = async (req, res) => {
         return res.status(500).json({
             success: false,
             message: "Failed to show All tags. Please try again",
+            error: error.message
         });
     }
 };

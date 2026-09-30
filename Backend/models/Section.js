@@ -9,7 +9,7 @@ const sectionSchema = new mongoose.Schema({
     subSection: [
         {
             type: mongoose.Schema.Types.ObjectId,
-            require: true,
+            required: true,
             ref: "SubSection"
         }
     ]

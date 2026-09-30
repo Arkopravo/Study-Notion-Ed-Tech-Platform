@@ -30,6 +30,7 @@ exports.auth = async (req, res, next) => {
         return res.status(500).json({
             success: false,
             message: "Failed to authorize at auth  middleware. Please try again",
+            error: error.message
         });
     }
 }
@@ -49,6 +50,7 @@ exports.isStudent = async (req, res, next) => {
         return res.status(500).json({
             success: false,
             message: "Failed to authorize at isStudent middleware. Please try again",
+            error: error.message
         });
     }
 }
@@ -68,6 +70,7 @@ exports.isInstructor = async (req, res, next) => {
         return res.status(500).json({
             success: false,
             message: "Failed to authorize at isInstructor middleware. Please try again",
+            error: error.message
         });
     }
 }
@@ -87,6 +90,7 @@ exports.isAdmin = async (req, res, next) => {
         return res.status(500).json({
             success: false,
             message: "Failed to authorize at isAdmin middleware. Please try again",
+            error: error.message
         });
     }
 }
