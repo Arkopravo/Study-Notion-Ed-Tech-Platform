@@ -74,10 +74,26 @@ exports.deleteSection = async (req, res) => {
         const { sectionId } = req.params;
 
         await Section.findByIdAndDelete(sectionId);
+
+        // Todo: Check if we need to delete from schema
+        const course = await Course.findOne({ courseContent: sectionId });
+        if (!course) {
+            return res.status(404).json({
+                success: false,
+                message: "Course not found",
+            });
+        }
+        await Course.findByIdAndUpdate(
+            course._id,
+            {$pull: {
+                courseContent: sectionId
+            }},
+            {new: true}
+        );
            
         return res.status(200).json({
             success: true,
-            message: "Section delete successfully",
+            message: "Section deleted successfully",
         })
     } catch(error) {
         console.log("Error at delete section controller");
