@@ -67,6 +67,7 @@ exports.deleteAccount = async (req, res) => {
 
         // To do: unenroll user from enrolled courses
         // To do: schedule delete task
+        // To do: cronjob - schedule task
 
         return res.status(200).json({
             success: true,
