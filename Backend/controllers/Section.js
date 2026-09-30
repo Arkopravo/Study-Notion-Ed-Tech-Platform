@@ -38,7 +38,6 @@ exports.createSection = async (req, res) => {
     }
 }
 
-
 exports.updateSection = async (req, res) => {
     try {
         const {updatedSectionName, sectionId} = req.body;
@@ -65,6 +64,26 @@ exports.updateSection = async (req, res) => {
         return res.status(500).json({
             success: false,
             message: "Failed to update section. Please try again",
+            error: error.message
+        })
+    }
+} 
+
+exports.deleteSection = async (req, res) => {
+    try {
+        const { sectionId } = req.params;
+
+        await Section.findByIdAndDelete(sectionId);
+           
+        return res.status(200).json({
+            success: true,
+            message: "Section delete successfully",
+        })
+    } catch(error) {
+        console.log("Error at delete section controller");
+        return res.status(500).json({
+            success: false,
+            message: "Failed to delete section. Please try again",
             error: error.message
         })
     }
