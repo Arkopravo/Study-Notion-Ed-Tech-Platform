@@ -104,3 +104,27 @@ exports.deleteSection = async (req, res) => {
         })
     }
 } 
+
+exports.getAllSection = async (req, res) => {
+    try {
+        const allSections = await Section.find().populate("subSection").exec();   // find -> return an array
+        if(allSections.length === 0) {
+            return res.status(400).json({
+                success: false,
+                message: "Sections not found"
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "All sections fetched successfully",
+            allSections
+        });
+    } catch(error) {
+        console.log("Error at get all section controller");
+        return res.status(500).json({
+            success: false,
+            message: "Failed to get all sections. Please try again",
+        });
+    }
+}

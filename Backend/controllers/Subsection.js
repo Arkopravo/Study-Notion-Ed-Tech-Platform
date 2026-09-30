@@ -111,10 +111,10 @@ exports.deleteSubSection = async (req, res) => {
     try {
         const { subSectionId } = req.params;
 
-       await Subsection.findByIdAndDelete(subSectionId);
-       
-       const section = await Section.findOne({subSection: subSectionId});
-       if (!section) {
+        await Subsection.findByIdAndDelete(subSectionId);
+
+        const section = await Section.findOne({ subSection: subSectionId });
+        if (!section) {
             return res.status(404).json({
                 success: false,
                 message: "section not found",
@@ -123,10 +123,12 @@ exports.deleteSubSection = async (req, res) => {
 
         await Section.findByIdAndUpdate(
             section._id,
-            {$pull: {
-                subSection: subSectionId
-            }},
-            {new: true}
+            {
+                $pull: {
+                    subSection: subSectionId
+                }
+            },
+            { new: true }
         )
 
         return res.status(200).json({
@@ -142,3 +144,28 @@ exports.deleteSubSection = async (req, res) => {
         });
     }
 };
+
+exports.getAllSubSection = async (req, res) => {
+    try {
+        const getAllSubSectionDetails = await Subsection.find();
+        if (getAllSubSectionDetails.length === 0) {
+            return res.status(404).json({
+                success: false,
+                message: "No sub sections found"
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "All sub sections fetched successfully",
+            getAllSubSectionDetails
+        })
+    } catch (error) {
+        console.log("Error at get all sub section controller");
+        return res.status(500).json({
+            success: false,
+            message: "Failed to get all sub section. Please try again",
+            error: error.message,
+        });
+    }
+}
