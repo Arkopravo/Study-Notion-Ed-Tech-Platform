@@ -82,3 +82,22 @@ exports.deleteAccount = async (req, res) => {
         });
     }
 };
+
+exports.getAllUserDetails = async (req, res) => {
+    try {
+        const id = req.user.id;
+        const userDetails = await User.findById(id).populate("additionalDetails").exec();
+        return res.status(200).json({
+            success: true,
+            message: "User data fetched successfully",
+            userDetails,
+        })
+    } catch(error) {
+        console.log("Error at get All User Details controller");
+        return res.status(500).json({
+            success: false,
+            message: "Failed to get all user details. Please try again",
+            error: error.message,
+        });
+    }
+}
