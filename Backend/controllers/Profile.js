@@ -19,7 +19,7 @@ exports.updateProfile = async (req, res) => {
                 message: "User not found", 
             }); 
         }
-        const profileId = userDetails.additionalDetails;
+        const profileId = await Profile.findById(userDetails.additionalDetails);
         if (!profileDetails) { 
             return res.status(404).json({ 
                 success: false, 
@@ -90,7 +90,7 @@ exports.getAllUserDetails = async (req, res) => {
         return res.status(200).json({
             success: true,
             message: "User data fetched successfully",
-            userDetails,
+            data: userDetails,
         })
     } catch(error) {
         console.log("Error at get All User Details controller");
