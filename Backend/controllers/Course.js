@@ -5,11 +5,11 @@ const { uploadImageToCloudinary } = require("../utils/imageUploader");
 require("dotenv").config();
 
 
-exports.createCourse = async (req, res) => { 
+exports.createCourse = async (req, res) => {
     try {
         //  fetch details
-        const {courseName, courseDescription, whatYouWillLearn, price, tag} = req.body;
-        const thumbnail = req.files.thumbnail;
+        let { courseName, courseDescription, whatYouWillLearn, price, tag, category, status, instructions } = req.body;
+        const thumbnail = req.files.thumbnailImage;
         if (!courseName || !courseDescription || !whatYouWillLearn || !price || !tag || !thumbnail) {
             return res.status(400).json({
                 success: false,
@@ -19,7 +19,7 @@ exports.createCourse = async (req, res) => {
 
         // find user and validate
         const userId = req.user.id;
-        const instructorDetails = await User.findById(userId);
+        const instructorDetails = await User.findById(userId, { accountType: "Instructor" });
         if (!instructorDetails) {
             return res.status(400).json({
                 success: false,
@@ -28,15 +28,19 @@ exports.createCourse = async (req, res) => {
         }
         console.log("Instructor Details -> ", instructorDetails);
 
+        if (!status || status === undefined) {
+            status = "Draft";
+        }
+
         // find tag and validate
-        const tagDetails = await Tag.findById(tag);
-        if(!tagDetails) {
+        const categoryDetails = await Category.findById(category);
+        if (!categoryDetails) {
             return res.status(400).json({
                 success: false,
-                message: "Tag not found",
+                message: "category not found",
             });
         }
-        console.log("Tag Details -> ", tagDetails);
+        console.log("category Details -> ", categoryDetails);
 
         // upload image to cloudinary
         const thumbnailImage = await uploadImageToCloudinary(thumbnail, process.env.FOLDER_NAME);
@@ -48,15 +52,28 @@ exports.createCourse = async (req, res) => {
             instructor: instructorDetails._id,
             whatYouWillLearn: whatYouWillLearn,
             price,
-            tag: tagDetails._id,
+            tag: tag,
+            category: categoryDetails._id,
+            status: status,
+            instructions: instructions,
             thumbnail: thumbnailImage.secure_url
-        })
+        });
 
         // add the new user to schema of the instructor
         await User.findByIdAndUpdate(
-            {_id: instructorDetails._id},
-            {$push: {courses: newCourse._id}},
-            {new: true}
+            { _id: instructorDetails._id },
+            { $push: { courses: newCourse._id } },
+            { new: true }
+        );
+        // Add the new course to the Categories
+        await Category.findByIdAndUpdate(
+            { _id: category },
+            {
+                $push: {
+                    course: newCourse._id,
+                },
+            },
+            { new: true }
         );
 
         return res.status(200).json({
@@ -75,12 +92,22 @@ exports.createCourse = async (req, res) => {
 };
 
 exports.getAllCourses = async (req, res) => {
-    try {  
-        const allCourse = await Course.find({});
+    try {
+        const allCourse = await Course.find(
+            {},
+            {
+                courseName: true,
+                price: true,
+                thumbnail: true,
+                instructor: true,
+                ratingAndReviews: true,
+                studentsEnroled: true,
+            }
+        ).populate("instructor").exec();
 
         return res.status(200).json({
             success: true,
-            message: "All  courses fetched",
+            message: "All  courses fetched successfully",
             data: allCourse,
         });
     } catch (error) {
