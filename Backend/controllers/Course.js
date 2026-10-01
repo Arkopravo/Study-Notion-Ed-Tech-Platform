@@ -119,3 +119,46 @@ exports.getAllCourses = async (req, res) => {
         });
     }
 };
+
+exports.getCourseDetails = async (req, res) => {
+    try {
+        const {courseId} = req.body;
+        if(!courseId) {
+            return res.status(400).json({
+                success: false,
+                message: "Course id required",
+            });
+        }
+
+        const courseDetails = await Course.findById(courseId)
+                                                            .populate({
+                                                                path: "instructor",
+                                                                populate: {
+                                                                    path: "additionalDetails"
+                                                                }
+                                                            })
+                                                            .populate({
+                                                                path: "courseContent",
+                                                                populate: {
+                                                                    path: "subSection"
+                                                                }
+                                                            })
+                                                            .populate("ratingAndReviews")
+                                                            .populate("category")
+                                                            .populate("studentsEnrolled")
+                                                            .exec();
+
+        return res.status(200).json({
+            success: true,
+            message: "Courses details fetched successfully",
+            data: courseDetails,
+        });
+    } catch (error) {
+        console.log("Error at get Course details controller");
+        return res.status(500).json({
+            success: false,
+            message: "Failed to get Course details. Please try again",
+            error: error.message
+        });
+    }
+}

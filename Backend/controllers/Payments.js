@@ -114,14 +114,14 @@ exports.verifySignature = async (req, res) => {
         console.log("Enrolled Course -> ", enrolledCourse);
 
         const enrolledStudent = await User.findByIdAndUpdate(
-            userId,
-            {
-                $push: {
-                    courses: courseId
-                }
-            },
-            {new: true}
-        );
+                                                                userId,
+                                                                {
+                                                                    $push: {
+                                                                        courses: courseId
+                                                                    }
+                                                                },
+                                                                {new: true}
+                                                            );
         if(!enrolledStudent) {
             return res.status(500).json({
                 success: false,
