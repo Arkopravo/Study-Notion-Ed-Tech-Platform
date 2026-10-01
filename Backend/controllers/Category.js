@@ -40,7 +40,7 @@ exports.showAllCategories = async (req, res) => {
 
         return res.status(200).json({
             success: true,
-            message: "All Category returned successfully",
+            message: "All Category fetched successfully",
             data: allCategories,
         });
     } catch (error) {
