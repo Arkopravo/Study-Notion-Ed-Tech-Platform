@@ -4,7 +4,6 @@ const SubSectionSchema = new mongoose.Schema({
     title: {
         type: String,
         trim: true,
-        required: true,
     },
     timeDuration: {
         type: String
@@ -12,7 +11,6 @@ const SubSectionSchema = new mongoose.Schema({
     description: {
         type: String,
         trim: true,
-        required: true,
     },
     videoUrl: {
         type: String,

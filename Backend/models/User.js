@@ -52,7 +52,7 @@ const userSchema = new mongoose.Schema({
             ref: "Course"
         }
     ],
-});
+}, { timestamps: true });
 
 
 module.exports = mongoose.model("User", userSchema);
