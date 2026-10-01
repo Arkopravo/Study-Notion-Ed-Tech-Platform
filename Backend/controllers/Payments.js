@@ -97,14 +97,14 @@ exports.verifySignature = async (req, res) => {
         console.log("Payment is authorized");
         const {courseId, userId} = req.body.payload.payment.entity.notes;
         const enrolledCourse = await Course.findByIdAndUpdate(
-            courseId,
-            {
-                $push: {
-                    studentsEnrolled: userId,
-                },
-            },
-            {new: true},
-        );
+                                                                courseId,
+                                                                {
+                                                                    $push: {
+                                                                        studentsEnrolled: userId,
+                                                                    },
+                                                                },
+                                                                {new: true},
+                                                            );
         if(!enrolledCourse) {
             return res.status(500).json({
                 success: false,
@@ -130,11 +130,11 @@ exports.verifySignature = async (req, res) => {
         }
         console.log("enrolled Student -> ", enrolledStudent);
 
-        const emailResponse = await mailSender(
-            enrolledStudent.email, 
-            "Congratulations, you are onboarded", 
-            `Congratulations, you are onboarded to ${enrolledCourse.courseName} course`
-        );
+        const emailResponse = await mailSender (
+                                                    enrolledStudent.email, 
+                                                    "Congratulations, you are onboarded", 
+                                                    `Congratulations, you are onboarded to ${enrolledCourse.courseName} course`
+                                                );
         console.log("Email response -> ", emailResponse);
 
         return res.status(200).json({

@@ -10,7 +10,7 @@ exports.createCourse = async (req, res) => {
         //  fetch details
         let { courseName, courseDescription, whatYouWillLearn, price, tag, category, status, instructions } = req.body;
         const thumbnail = req.files.thumbnailImage;
-        if (!courseName || !courseDescription || !whatYouWillLearn || !price || !tag || !thumbnail) {
+        if (!courseName || !courseDescription || !whatYouWillLearn || !price || !tag || !thumbnail || !category) {
             return res.status(400).json({
                 success: false,
                 message: "All fields required",
