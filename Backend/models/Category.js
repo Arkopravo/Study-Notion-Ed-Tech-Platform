@@ -1,6 +1,6 @@
 const mongoose = require("mongoose");
 
-const TagSchema = new mongoose.Schema({
+const CategorySchema = new mongoose.Schema({
     name: {
         type: String,
         trim: true,
@@ -11,11 +11,11 @@ const TagSchema = new mongoose.Schema({
         trim: true,
         required: true,
     },
-    course: {
+    course: [{
         type: mongoose.Schema.Types.ObjectId,
         ref: "Course",
         required: true 
-    }
+    }]
 });
 
-module.exports = mongoose.model("Tag", TagSchema);
+module.exports = mongoose.model("Category", CategorySchema);

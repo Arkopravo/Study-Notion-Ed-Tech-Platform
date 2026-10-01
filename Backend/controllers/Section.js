@@ -18,10 +18,14 @@ exports.createSection = async (req, res) => {
                 courseContent: newSection._id,
             }},
             {new: true}
-        );
-
-
-        // Todo: add code to populate section and subsection
+        )
+        .populate({
+            path: "courseContent",
+            populate: {
+                path: "subSection"
+            }
+        })
+        .exec();
 
         return res.status(200).json({
             success: true,

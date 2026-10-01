@@ -21,7 +21,8 @@
     "mongoose": "^9.10.1",
     "nodemailer": "^10.0.10",
     "nodemon": "^3.1.14",
-    "otp-generator": "^4.0.1"
+    "otp-generator": "^4.0.1",
+    "razorpay": "^2.9.8"
   },
   "allowScripts": {
     "bcrypt@6.0.0": true
