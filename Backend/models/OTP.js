@@ -1,5 +1,6 @@
 const mongoose = require("mongoose");
 const mailSender = require("../utils/mailSender");
+const emailTemplate = require("../mail/templates/emailVerificationTemplate");
 
 const OTPSchema = new mongoose.Schema({
     email: {
@@ -14,7 +15,7 @@ const OTPSchema = new mongoose.Schema({
     createdAt: {
         type: Date,
         default: Date.now,
-        expires: 5 * 60,
+        expires: 5 * 60,    // The document will be automatically deleted after 5 minutes of its creation time
     }
 });
 
@@ -39,7 +40,7 @@ const OTPSchema = new mongoose.Schema({
 // function to send mail
 async function sendVerificationEmail(email, otp) {
     try {
-        const mailResponse = await mailSender(email, "Verification email from Ed-Tech", otp);
+        const mailResponse = await mailSender(email, "Verification email from Ed-Tech", emailTemplate(otp));
         console.log("mailResponse -> ", mailResponse);
     } catch (error) {
         console.error("Error while sending mail at sendVerificationEmail: ", error);
@@ -50,6 +51,7 @@ async function sendVerificationEmail(email, otp) {
 // pre middleware -> runs before db save
 OTPSchema.pre("save", async function(next) {
     try {
+        console.log("New document saved to database");
         await sendVerificationEmail(this.email, this.otp);
         next();
     } catch (error) {
