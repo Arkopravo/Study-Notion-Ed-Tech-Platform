@@ -9,7 +9,6 @@ const CategorySchema = new mongoose.Schema({
     description: {
         type: String,
         trim: true,
-        required: true,
     },
     course: [{
         type: mongoose.Schema.Types.ObjectId,
