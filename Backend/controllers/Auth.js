@@ -5,6 +5,7 @@ const bcrypt = require("bcrypt");
 const Profile = require("../models/Profile");
 const jwt = require("jsonwebtoken");
 const mailSender = require("../utils/mailSender");
+const {passwordUpdate} = require("../mail/templates/passwordUpdate");
 require("dotenv").config();
 
 // send OTP
@@ -29,13 +30,14 @@ exports.sendOTP = async (req, res) => {
 
     // check if this otp already exists
     let result = await OTP.findOne({ otp: otp });
+    console.log("Result -> ", result);
     while (result) {
       otp = OTPGenerator.generate(6, {
         upperCaseAlphabets: false,
         lowerCaseAlphabets: false,
         specialChars: false,
       });
-      result = await otp.findOne({ otp: otp });
+      result = await OTP.findOne({ otp: otp });
     }
 
     const otpPayload = { email, otp };
@@ -77,8 +79,7 @@ exports.signUp = async (req, res) => {
       !email ||
       !password ||
       !confirmPassword ||
-      !otp ||
-      !contactNumber
+      !otp
     ) {
       return res.status(403).json({
         success: false,
@@ -113,7 +114,7 @@ exports.signUp = async (req, res) => {
       });
     }
 
-    if (otp !== recentOTP.otp) {
+    if (otp !== recentOTP[0].otp) {
       return res.status(400).json({
         success: false,
         message: "OTP doesnot match",
@@ -121,6 +122,9 @@ exports.signUp = async (req, res) => {
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
+
+    let approved = "";
+		approved === "Instructor" ? (approved = false) : (approved = true);
 
     let profileDetails = await Profile.create({
       gender: null,
@@ -180,9 +184,7 @@ exports.login = async (req, res) => {
     }
 
     let normalizeEmail = email.trim().toLowerCase();
-    const existingUser = await User.findOne({ email: normalizeEmail }).populate(
-      "additionalDetails",
-    );
+    const existingUser = await User.findOne({ email: normalizeEmail }).populate("additionalDetails");
     if (!existingUser) {
       return res.status(403).json({
         success: false,
@@ -205,7 +207,7 @@ exports.login = async (req, res) => {
       accountType: existingUser.accountType,
     };
     const token = jwt.sign(payload, process.env.JWT_SECRET, {
-      expiresIn: "2h",
+      expiresIn: "24h",
     });
     existingUser.token = token;
     existingUser.password = undefined;
@@ -278,14 +280,7 @@ exports.changePassword = async (req, res) => {
     // send mail "password updated"
     try {
       const mailResponse = await mailSender(
-        user.email, "Password Changed Successfully - Ed-Tech Platform",
-        ` <div> <h2>Password Changed Successfully</h2> 
-            <p>Hello ${user.firstName},</p> 
-            <p> Your password for your Ed-Tech Platform account has been changed successfully.</p> 
-            <p> If you made this change, you can safely ignore this email. </p> 
-            <p> If you did not change your password, please contact our support team immediately. </p><br> 
-            <p>Regards,</p> 
-            <p><strong>Ed-Tech Platform Team</strong></p>           </div> `
+        user.email, passwordUpdate(user.email, `Password updated successfully for ${updatedUserDetails.firstName} ${updatedUserDetails.lastName}`)
       );
       console.log("Password update mail response:", mailResponse);
     } catch (emailError) {
