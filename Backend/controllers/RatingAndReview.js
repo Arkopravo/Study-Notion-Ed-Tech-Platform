@@ -118,9 +118,32 @@ exports.getAverageRating = async (req, res) => {
     }
 }
 
+// To do: controller to get all rating review for course using course id
+
 exports.getAllRating = async (req, res) => {
     try {
+        const getAllRating = await RatingAndReview.find().sort({rating: "desc"})
+                                                        .populate({
+                                                            path: "user",
+                                                            select: "firstName lastName email image"
+                                                        })
+                                                        .populate({
+                                                            path: "course",
+                                                            select: "courseName"
+                                                        });
+        if(getAllRating.length === 0) {
+            return res.status(400).json({
+                success: false,
+                message: "No ratings found",
+                data: getAllRating
+            });
+        }
 
+        return res.status(200).json({
+            success: true,
+            message: "All ratings fetched successfully",
+            data: getAllRating
+        });
     } catch (error) {
         console.log("Error at get All Rating controller");
         return res.status(500).json({
