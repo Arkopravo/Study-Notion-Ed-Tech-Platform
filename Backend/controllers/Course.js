@@ -148,6 +148,14 @@ exports.getCourseDetails = async (req, res) => {
                                                             .populate("studentsEnrolled")
                                                             .exec();
 
+        if(!courseDetails) {
+           return res.status(400).json({
+                success: false,
+                message: "Courses details not found",
+                data: courseDetails,
+            }); 
+        }                                                    
+                
         return res.status(200).json({
             success: true,
             message: "Courses details fetched successfully",
