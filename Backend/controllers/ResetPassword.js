@@ -23,17 +23,17 @@ exports.resetPasswordToken = async (req, res) => {
             });
         }
 
-        const token = crypto.randomUUID();
+        const token = crypto.randomBytes(20).toString("hex");
         const updatedDetails = await User.findOneAndUpdate(
             { email: normalizeEmail },
             {
                 token: token,
-                resetPasswordExpires: Date.now() + 5 * 60 * 1000,
+                resetPasswordExpires: Date.now() + 60 * 60 * 1000,
             },
             { new: true }
         );
 
-        // change the front end url to env file and use process.env
+        // To Do: change the front end url to env file and use process.env
         const url = `http://localhost:3000/update-password/${token}`;
 
         await mailSender(normalizeEmail, "Password reset link", `Link: ${url}`);

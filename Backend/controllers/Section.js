@@ -77,9 +77,6 @@ exports.deleteSection = async (req, res) => {
     try {
         const { sectionId } = req.params;
 
-        await Section.findByIdAndDelete(sectionId);
-
-        // Todo: Check if we need to delete from schema
         const course = await Course.findOne({ courseContent: sectionId });
         if (!course) {
             return res.status(404).json({
@@ -87,6 +84,9 @@ exports.deleteSection = async (req, res) => {
                 message: "Course not found",
             });
         }
+
+        await Section.findByIdAndDelete(sectionId);
+
         await Course.findByIdAndUpdate(
             course._id,
             {$pull: {
@@ -114,9 +114,10 @@ exports.getAllSection = async (req, res) => {
         // const allSections = await Section.find().populate("subSection").exec();   // find -> return an array
         const allSections = await Section.find();  
         if(allSections.length === 0) {
-            return res.status(400).json({
+            return res.status(404).json({
                 success: false,
-                message: "Sections not found"
+                message: "Sections not found",
+                allSections: []
             });
         }
 
