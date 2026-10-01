@@ -32,6 +32,9 @@ const courseSchema = new mongoose.Schema({
             ref: "RatingAndReview",
         }
     ],
+    instructions: {
+		type: [String],
+	},
     price: {
         type: Number,
         required: true,
@@ -52,9 +55,12 @@ const courseSchema = new mongoose.Schema({
         {
             type: mongoose.Schema.Types.ObjectId,
             ref: "User",
-            required: true
         }
     ],
+    status: {
+		type: String,
+		enum: ["Draft", "Published"],
+	},
 });
 
 module.exports = mongoose.model("Course", courseSchema);
