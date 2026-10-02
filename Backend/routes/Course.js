@@ -51,7 +51,7 @@ router.post("/updateCourseProgress", auth, isStudent, updateCourseProgress);
 // To get Course Progress
 // router.post("/getProgressPercentage", auth, isStudent, getProgressPercentage)
 // Delete a Course
-router.delete("/deleteCourse", deleteCourse);
+router.delete("/deleteCourse", auth, isInstructor, deleteCourse);
 
 
 // ********************************************************************************************************
@@ -69,6 +69,6 @@ router.post("/getCategoryPageDetails", categoryPageDetails);
 // ********************************************************************************************************
 router.post("/createRating", auth, isStudent, createRating);
 router.get("/getAverageRating", getAverageRating);
-router.get("/getReviews", getAllRatingReview);
+router.get("/getReviews", getAllRating);
 
 module.exports = router;
