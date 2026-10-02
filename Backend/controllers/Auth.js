@@ -29,7 +29,6 @@ exports.sendOTP = async (req, res) => {
 
     // check if this otp already exists
     let result = await OTP.findOne({ otp: otp });
-    console.log("Result -> ", result);
     while (result) {
       otp = OTPGenerator.generate(6, {
         upperCaseAlphabets: false,
@@ -38,6 +37,7 @@ exports.sendOTP = async (req, res) => {
       });
       result = await OTP.findOne({ otp: otp });
     }
+    console.log("Result -> ", result);
 
     const otpPayload = { email, otp };
 
@@ -140,7 +140,7 @@ exports.signUp = async (req, res) => {
       additionalDetails: profileDetails._id,
       accountType,
       contactNumber,
-      image: `https://api.dicebear.com/10.x/initials/svg?seed=${firstName} ${lastName}`,
+      image: `https://api.dicebear.com/10.x/initials/svg?seed=${firstName}%20${lastName}`,
     });
 
     const safeUser = {

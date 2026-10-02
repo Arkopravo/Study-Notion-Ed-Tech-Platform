@@ -5,10 +5,10 @@ app.use(express.json());
 const dotenv = require("dotenv");
 require("dotenv").config();
 
-const userRoutes = require("./routes/user");
-const profileRoutes = require("./routes/profile");
+const userRoutes = require("./routes/User");
+const profileRoutes = require("./routes/Profile");
 const courseRoutes = require("./routes/Course");
-const paymentRoutes = require("./routes/Payments");
+const paymentRoutes = require("./routes/Payment");
 const contactUsRoute = require("./routes/Contact");
 
 const db = require("./config/database");

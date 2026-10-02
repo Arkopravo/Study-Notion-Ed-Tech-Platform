@@ -100,7 +100,7 @@ exports.getAllCourses = async (req, res) => {
                 thumbnail: true,
                 instructor: true,
                 ratingAndReviews: true,
-                studentsEnroled: true,
+                studentsEnrolled: true,
             }
         ).populate("instructor").exec();
 
@@ -348,7 +348,7 @@ exports.deleteCourse = async (req, res) => {
     }
 
     // Unenroll students from the course
-    const studentsEnrolled = course.studentsEnroled
+    const studentsEnrolled = course.studentsEnrolled
     for (const studentId of studentsEnrolled) {
       await User.findByIdAndUpdate(studentId, {
         $pull: { courses: courseId },

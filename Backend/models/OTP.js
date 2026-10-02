@@ -49,14 +49,33 @@ async function sendVerificationEmail(email, otp) {
 }
 
 // pre middleware -> runs before db save
-OTPSchema.pre("save", async function(next) {
+// OTPSchema.pre("save", async function(next) {
+//     try {
+//         console.log("New document saved to database");
+//         // Only send an email when a new document is created
+//         if (this.isNew) {
+//             await sendVerificationEmail(this.email, this.otp);
+//         }
+//         next();
+//     } catch (error) {
+//         console.log("Error at pre save otp at db model");
+//         console.error("Error: ", error);
+//     }
+// }) 
+
+
+OTPSchema.pre("save", async function() {
     try {
-        console.log("New document saved to database");
-        await sendVerificationEmail(this.email, this.otp);
-        next();
+        console.log("New document being saved to database");
+
+        if (this.isNew) {
+            await sendVerificationEmail(this.email, this.otp);
+        }
+
     } catch (error) {
-        next(error);
+        console.error("Error at pre save OTP:", error);
+        throw error;
     }
-}) 
+});
 
 module.exports = mongoose.model("OTP", OTPSchema);

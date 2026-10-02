@@ -1,0 +1,23 @@
+// DATABASE CONNECTION
+MONGODB USERNAME = 09arkopravoghosh_db_user
+MONGODB PASSWORD = DBjWJQmneHehGHNF
+MONGODB URL = mongodb+srv://09arkopravoghosh_db_user:DBjWJQmneHehGHNF@cluster0.nn9ijox.mongodb.net/
+
+
+// CLOUDINARY
+CLOUD_NAME = icpikirr
+API_SECRET = mJPxtPKD9EB8TAjhhJWyDraHjNE
+API_KEY = 351343891195742
+FOLDER_NAME="Ed-Tech"
+
+
+// RAZORPAY
+RAZORPAY_KEY=rzp_test_Tiz3MessrEH44O
+RAZORPAY_SECRET=AMKj2ML06roBtqfbxpD9RV72
+RAZORPAY_WEBHOOK_SECRET=12345678
+
+
+// GMAIL -> arkopravoghosh789@gmail.com
+SMTP_HOST = smtp.gmail.com
+SMTP_USER = arkopravoghosh789@gmail.com
+SMTP_PASS = scdz ftru pter oyfn
