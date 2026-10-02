@@ -6,7 +6,6 @@ const Profile = require("../models/Profile");
 const jwt = require("jsonwebtoken");
 const mailSender = require("../utils/mailSender");
 const {passwordUpdate} = require("../mail/templates/passwordUpdate");
-require("dotenv").config();
 
 // send OTP
 exports.sendOTP = async (req, res) => {

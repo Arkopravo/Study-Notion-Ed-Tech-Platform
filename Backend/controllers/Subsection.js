@@ -1,7 +1,7 @@
 const Section = require("../models/Section");
 const Subsection = require("../models/SubSection");
 const { uploadImageToCloudinary } = require("../utils/imageUploader");
-require("dotenv").config();
+
 
 exports.createSubSection = async (req, res) => {
     try {
