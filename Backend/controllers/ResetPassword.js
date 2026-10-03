@@ -91,6 +91,8 @@ exports.resetPassword = async (req, res) => {
             {new: true}
         )
 
+        await mailSender(userDetails.email, "Password changed", "Password changed Successfully");
+
         return res.status(200).json({
             success: true,
             message: "password reset successful",
