@@ -1,5 +1,8 @@
 const Profile = require("../models/Profile");
 const User = require("../models/User");
+const Course = require("../models/Course");
+const {uploadImageToCloudinary} = require("../utils/imageUploader");
+require("dotenv").config();
 
 exports.updateProfile = async (req, res) => {
     try {
@@ -83,7 +86,7 @@ exports.deleteAccount = async (req, res) => {
     }
 };
 
-exports.getAllUserDetails = async (req, res) => {
+exports.getUserDetails = async (req, res) => {
     try {
         const id = req.user.id;
         const userDetails = await User.findById(id).populate("additionalDetails").exec();
@@ -104,21 +107,19 @@ exports.getAllUserDetails = async (req, res) => {
 
 exports.updateDisplayPicture = async (req, res) => {
   try {
-    const displayPicture = req.files.displayPicture
+    const displayPicture = req.files?.displayPicture
     const userId = req.user.id
-    const image = await uploadImageToCloudinary(
-      displayPicture,
-      process.env.FOLDER_NAME,
-      1000,
-      1000
-    )
-    console.log(image)
+
+    console.log("process.env.FOLDER_NAME =",process.env.FOLDER_NAME);
+    const image = await uploadImageToCloudinary(displayPicture, process.env.FOLDER_NAME);
+    console.log("Image -> ", image);
+
     const updatedProfile = await User.findByIdAndUpdate(
       { _id: userId },
       { image: image.secure_url },
       { new: true }
     )
-    res.send({
+    return res.status(200).json({
       success: true,
       message: `Image Updated successfully`,
       data: updatedProfile,

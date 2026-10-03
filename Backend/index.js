@@ -1,26 +1,22 @@
+require("dotenv").config();
 const express = require("express");
 const app = express();
 app.use(express.json());
-
-const dotenv = require("dotenv");
-require("dotenv").config();
 
 const userRoutes = require("./routes/User");
 const profileRoutes = require("./routes/Profile");
 const courseRoutes = require("./routes/Course");
 const paymentRoutes = require("./routes/Payment");
 const contactUsRoute = require("./routes/Contact");
-
+const {cloudinaryConnect} = require("./config/cloudinary");
 const db = require("./config/database");
 const cookieParser = require("cookie-parser");
 const cors = require("cors");
-const {cloudinaryConnect} = require("./config/cloudinary");
+
 const fileUpload = require("express-fileupload");
 
 
 const PORT = process.env.PORT || 4000;
-
-db.connect();
 
 app.use(express.json());
 app.use(cookieParser());
@@ -37,6 +33,7 @@ app.use(
     })
 )
 
+db.connect();
 cloudinaryConnect();
 
 // Routes

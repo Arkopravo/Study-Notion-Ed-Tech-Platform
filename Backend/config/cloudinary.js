@@ -1,4 +1,5 @@
 const cloudinary = require("cloudinary").v2;
+require("dotenv").config();
 
 exports.cloudinaryConnect = () => {
     try {
@@ -7,7 +8,7 @@ exports.cloudinaryConnect = () => {
             api_key: process.env.API_KEY,
             api_secret: process.env.API_SECRET
         })
-    } catch(error) {
+    } catch (error) {
         console.error("Error while connecting to cloudinary: ", error);
         throw error;
     }
