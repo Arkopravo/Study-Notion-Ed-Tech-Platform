@@ -36,7 +36,7 @@ exports.createSubSection = async (req, res) => {
             { new: true },
         );
 
-        const finalSection = await updatedSection.populate("subSection").exec();
+        const finalSection = await updatedSection.populate("subSection");
 
         return res.status(200).json({
             success: true,

@@ -3,7 +3,7 @@ const router = express.Router();
 
 
 const { auth, isInstructor } = require("../middlewares/auth");
-const {deleteAccount, updateProfile, getUserDetails, updateDisplayPicture, getEnrolledCourses, instructorDashboard} = require("../controllers/profile");
+const {deleteAccount, updateProfile, getUserDetails, updateDisplayPicture, getEnrolledCourses, instructorDashboard} = require("../controllers/Profile");
 
 // ********************************************************************************************************
 //                                      Profile routes

@@ -142,7 +142,7 @@ exports.getCourseDetails = async (req, res) => {
                                                                     path: "subSection"
                                                                 }
                                                             })
-                                                            .populate("ratingAndReviews")
+                                                            //.populate("ratingAndReviews")
                                                             .populate("category")
                                                             .populate("studentsEnrolled")
                                                             .exec();
@@ -243,23 +243,23 @@ exports.getFullCourseDetails = async (req, res) => {
     const { courseId } = req.body
     const userId = req.user.id
     const courseDetails = await Course.findOne({
-      _id: courseId,
-    })
-      .populate({
-        path: "instructor",
-        populate: {
-          path: "additionalDetails",
-        },
-      })
-      .populate("category")
-      .populate("ratingAndReviews")
-      .populate({
-        path: "courseContent",
-        populate: {
-          path: "subSection",
-        },
-      })
-      .exec()
+                                                _id: courseId,
+                                              })
+                                                .populate({
+                                                  path: "instructor",
+                                                  populate: {
+                                                    path: "additionalDetails",
+                                                  },
+                                                })
+                                                .populate("category")
+                                                .populate("ratingAndReviews")
+                                                .populate({
+                                                  path: "courseContent",
+                                                  populate: {
+                                                    path: "subSection",
+                                                  },
+                                                })
+                                                .exec()
 
     let courseProgressCount = await CourseProgress.findOne({
       courseID: courseId,
