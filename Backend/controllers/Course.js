@@ -1,6 +1,7 @@
 const Course = require("../models/Course");
 const Category = require("../models/Category");
 const User = require("../models/User");
+const SubSection = require("../models/SubSection");
 const { uploadImageToCloudinary } = require("../utils/imageUploader");
 
 
@@ -18,6 +19,9 @@ exports.createCourse = async (req, res) => {
 
         // find user and validate
         const userId = req.user.id;
+
+        // To Do: const instructorDetails = await User.findOne({_id: userId, accountType: "Instructor"});
+        // In Mongoose, the second argument of findById() is a projection, not a filter.
         const instructorDetails = await User.findById(userId, { accountType: "Instructor" });
         if (!instructorDetails) {
             return res.status(400).json({
@@ -31,7 +35,7 @@ exports.createCourse = async (req, res) => {
             status = "Draft";
         }
 
-        // find tag and validate
+        // find category and validate
         const categoryDetails = await Category.findById(category);
         if (!categoryDetails) {
             return res.status(400).json({
@@ -43,8 +47,9 @@ exports.createCourse = async (req, res) => {
 
         // upload image to cloudinary
         const thumbnailImage = await uploadImageToCloudinary(thumbnail, process.env.FOLDER_NAME);
+        console.log("Thumbnail Image -> ", thumbnailImage);
 
-        // creatte entry for new course
+        // create entry for new course
         const newCourse = await Course.create({
             courseName,
             courseDescription,
@@ -64,6 +69,7 @@ exports.createCourse = async (req, res) => {
             { $push: { courses: newCourse._id } },
             { new: true }
         );
+
         // Add the new course to the Categories
         await Category.findByIdAndUpdate(
             { _id: category },
@@ -181,6 +187,7 @@ exports.editCourse = async (req, res) => {
     }
 
     // If Thumbnail Image is found, update it
+    // To Do: Check -> if (req.files?.thumbnailImage) {}
     if (req.files) {
       console.log("thumbnail update")
       const thumbnail = req.files.thumbnailImage
@@ -204,24 +211,24 @@ exports.editCourse = async (req, res) => {
 
     await course.save()
 
-    const updatedCourse = await Course.findOne({
-      _id: courseId,
-    })
-      .populate({
-        path: "instructor",
-        populate: {
-          path: "additionalDetails",
-        },
-      })
-      .populate("category")
-      .populate("ratingAndReviews")
-      .populate({
-        path: "courseContent",
-        populate: {
-          path: "subSection",
-        },
-      })
-      .exec()
+    const updatedCourse = await Course.findOne  ({
+                                                  _id: courseId,
+                                                })
+                                                .populate({
+                                                  path: "instructor",
+                                                  populate: {
+                                                    path: "additionalDetails",
+                                                  },
+                                                })
+                                                .populate("category")
+                                                .populate("ratingAndReviews")
+                                                .populate({
+                                                  path: "courseContent",
+                                                  populate: {
+                                                    path: "subSection",
+                                                  },
+                                                })
+                                                .exec()
 
     res.json({
       success: true,
@@ -262,9 +269,9 @@ exports.getFullCourseDetails = async (req, res) => {
                                                 .exec()
 
     let courseProgressCount = await CourseProgress.findOne({
-      courseID: courseId,
-      userId: userId,
-    })
+                                                            courseID: courseId,
+                                                            userId: userId,
+                                                          });
 
     console.log("courseProgressCount : ", courseProgressCount)
 
@@ -297,9 +304,7 @@ exports.getFullCourseDetails = async (req, res) => {
       data: {
         courseDetails,
         totalDuration,
-        completedVideos: courseProgressCount?.completedVideos
-          ? courseProgressCount?.completedVideos
-          : [],
+        completedVideos: courseProgressCount?.completedVideos ? courseProgressCount?.completedVideos : [],
       },
     })
   } catch (error) {

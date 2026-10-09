@@ -233,7 +233,6 @@ exports.login = async (req, res) => {
   }
 };
 
-
 // change Password
 exports.changePassword = async (req, res) => {
   try {

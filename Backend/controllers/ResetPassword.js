@@ -65,7 +65,7 @@ exports.resetPassword = async (req, res) => {
         if(password !== confirmPassword) {
             return res.status(403).json({
                 success: false,
-                message: "password and confirmPassword doen not match",
+                message: "password and confirmPassword does not match",
             });
         }
 
@@ -86,10 +86,10 @@ exports.resetPassword = async (req, res) => {
 
         const hashedPassword = await bcrypt.hash(password, 10);
         await User.findOneAndUpdate(
-            {token: token},
-            {password: hashedPassword},
-            {new: true}
-        )
+                                        {token: token},
+                                        {password: hashedPassword},
+                                        {new: true}
+                                    )
 
         await mailSender(userDetails.email, "Password changed", "Password changed Successfully");
 
