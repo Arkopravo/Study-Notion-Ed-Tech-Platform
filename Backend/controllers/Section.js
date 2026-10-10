@@ -3,36 +3,38 @@ const Course = require("../models/Course");
 
 exports.createSection = async (req, res) => {
     try {
-        const {sectionName, courseId} = req.body;
-        if(!sectionName || !courseId) {
+        const { sectionName, courseId } = req.body;
+        if (!sectionName || !courseId) {
             return res.status(400).json({
                 success: false,
                 message: "All fields required."
             })
         }
 
-        const newSection = await Section.create({sectionName});
+        const newSection = await Section.create({ sectionName });
         const updatedCourse = await Course.findByIdAndUpdate(
             courseId,
-            {$push: {
-                courseContent: newSection._id,
-            }},
-            {new: true}
+            {
+                $push: {
+                    courseContent: newSection._id,
+                }
+            },
+            { new: true }
         )
-        .populate({
-            path: "courseContent",
-            populate: {
-                path: "subSection"
-            }
-        })
-        .exec();
+            .populate({
+                path: "courseContent",
+                populate: {
+                    path: "subSection"
+                }
+            })
+            .exec();
 
         return res.status(200).json({
             success: true,
             message: "Section created successfully",
             updatedCourse
         })
-    } catch(error) {
+    } catch (error) {
         console.log("Error at create section controller");
         return res.status(500).json({
             success: false,
@@ -44,8 +46,8 @@ exports.createSection = async (req, res) => {
 
 exports.updateSection = async (req, res) => {
     try {
-        const {updatedSectionName, sectionId} = req.body;
-        if(!updatedSectionName || !sectionId) {
+        const { updatedSectionName, sectionId } = req.body;
+        if (!updatedSectionName || !sectionId) {
             return res.status(400).json({
                 success: false,
                 message: "All fields required."
@@ -54,8 +56,8 @@ exports.updateSection = async (req, res) => {
 
         const updatedSection = await Section.findByIdAndUpdate(
             sectionId,
-            {sectionName: updatedSectionName},
-            {new: true}
+            { sectionName: updatedSectionName },
+            { new: true }
         )
 
         return res.status(200).json({
@@ -63,7 +65,7 @@ exports.updateSection = async (req, res) => {
             message: "Section updated successfully",
             updatedSection
         })
-    } catch(error) {
+    } catch (error) {
         console.log("Error at update section controller");
         return res.status(500).json({
             success: false,
@@ -71,7 +73,7 @@ exports.updateSection = async (req, res) => {
             error: error.message
         })
     }
-} 
+}
 
 exports.deleteSection = async (req, res) => {
     try {
@@ -89,17 +91,19 @@ exports.deleteSection = async (req, res) => {
 
         await Course.findByIdAndUpdate(
             course._id,
-            {$pull: {
-                courseContent: sectionId
-            }},
-            {new: true}
+            {
+                $pull: {
+                    courseContent: sectionId
+                }
+            },
+            { new: true }
         );
-           
+
         return res.status(200).json({
             success: true,
             message: "Section deleted successfully",
         })
-    } catch(error) {
+    } catch (error) {
         console.log("Error at delete section controller");
         return res.status(500).json({
             success: false,
@@ -107,13 +111,13 @@ exports.deleteSection = async (req, res) => {
             error: error.message
         })
     }
-} 
+}
 
 exports.getAllSection = async (req, res) => {
     try {
         // const allSections = await Section.find().populate("subSection").exec();   // find -> return an array
-        const allSections = await Section.find();  
-        if(allSections.length === 0) {
+        const allSections = await Section.find();
+        if (allSections.length === 0) {
             return res.status(404).json({
                 success: false,
                 message: "Sections not found",
@@ -126,7 +130,7 @@ exports.getAllSection = async (req, res) => {
             message: "All sections fetched successfully",
             allSections
         });
-    } catch(error) {
+    } catch (error) {
         console.log("Error at get all section controller");
         return res.status(500).json({
             success: false,
