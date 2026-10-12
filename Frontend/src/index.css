@@ -1,0 +1,7 @@
+@import "tailwindcss";
+@import "tailwindcss";
+@config "../tailwind.config.js";
+
+html, body {
+    overflow-x: hidden;
+}
