@@ -31,6 +31,9 @@ const Home = () => {
           instructors.
         </div>
 
+        {/* call to action button */}
+        
+
        </div>
 
        {/* section 2 */}
