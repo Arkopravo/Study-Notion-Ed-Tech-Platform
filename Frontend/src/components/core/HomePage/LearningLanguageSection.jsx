@@ -7,7 +7,7 @@ import Plan_your_lessons from "../../../assets/Images/Plan_your_lessons.svg";
 const LearningLanguageSection = () => {
     return (
         <div>
-            <div className="text-4xl font-semibold text-center my-10">
+            <div className="text-4xl font-semibold text-center my-20">
                 Your swiss knife for
                 <HighlightText text={"learning any language"} />
 
@@ -21,7 +21,7 @@ const LearningLanguageSection = () => {
                     <img
                         src={Know_your_progress}
                         alt=""
-                        className="object-contain  lg:-mr-32 "
+                        className="object-contain lg:-mr-32 "
                     />
                     <img
                         src={Compare_with_others}
