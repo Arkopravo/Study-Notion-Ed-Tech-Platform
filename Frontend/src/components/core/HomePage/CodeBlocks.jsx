@@ -35,7 +35,7 @@ const CodeBlocks = ({position, heading, subHeading, ctabtn1, ctabtn2, codeblock,
             {backgroundGradient}
 
             {/* Indexing */}
-            <div className="text-center flex flex-col   w-[10%] select-none text-richblack-400 font-inter font-bold ">
+            <div className="text-center flex flex-col w-[10%] select-none text-richblack-400 font-inter font-bold ">
                 <p>1</p>
                 <p>2</p>
                 <p>3</p>
