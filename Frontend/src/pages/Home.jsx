@@ -7,6 +7,9 @@ import CodeBlocks from "../components/core/HomePage/CodeBlocks";
 import Footer from "../components/common/Footer";
 import Timeline from "../components/core/HomePage/Timeline";
 import LearningLanguageSection from "../components/core/HomePage/LearningLanguageSection";
+import InstructorSection from "../components/core/HomePage/InstructorSection";
+import ReviewSlider from "../components/common/ReviewSlider";
+import ExploreMore from "../components/core/HomePage/ExploreMore";
 
 const Home = () => {
   return (
@@ -114,7 +117,7 @@ const Home = () => {
           />
         </div>
 
-        {/* To Do: Explore More component  src = import ExploreMore from "../components/core/HomePage/ExploreMore" */}
+        <ExploreMore/>
 
       </div>
 
@@ -146,7 +149,7 @@ const Home = () => {
           <div className="mb-10 -mt-25 flex flex-col justify-between gap-7 lg:mt-20 lg:flex-row lg:gap-0">
 
             <div className="text-4xl font-semibold lg:w-[45%]">
-              Get all the skills you need for a 
+              Get all the skills you need for a
               <HighlightText text={"job that is in demand."} />
             </div>
             <div className="flex flex-col items-start gap-10 lg:w-[40%]">
@@ -162,15 +165,24 @@ const Home = () => {
           </div>
 
           {/* Timeline Section - Section 2 */}
-          <Timeline/>
+          <Timeline />
 
           {/* Learning Language Section - Section 3 */}
-          <LearningLanguageSection/>
+          <LearningLanguageSection />
 
         </div>
       </div>
 
       {/* section 3 */}
+      <div className="relative w-11/12 mx-auto my-20 max-w-maxContent flex flex-col items-center justify-between gap-8 bg-richblack-900 text-white">
+        {/* Become a instructor section */}
+        <InstructorSection/>
+
+        {/* Reviews from Other Learner */}
+        <h1 className="text-center text-4xl font-semibold mt-8">Reviews from other learners</h1>
+
+        <ReviewSlider/>
+      </div>
 
       {/* footer */}
       <Footer />

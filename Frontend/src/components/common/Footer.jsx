@@ -137,7 +137,7 @@ const Footer = () => {
                         })}
                     </div>
 
-                    <div className="text-center">Made with ❤️ StudyNotion © 2026 Studynotion</div>
+                    <div className="text-center">Made with ❤️ StudyNotion © 2026 StudyNotion</div>
                 </div>
             </div>
 
