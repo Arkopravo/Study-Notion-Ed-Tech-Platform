@@ -12,8 +12,7 @@ const CourseCard = ({ cardData, currentCard, setCurrentCard }) => {
 
             <div className="border-b-2 border-richblack-400 border-dashed h-[80%] p-6 flex flex-col gap-3">
                 <div
-                    className={` ${currentCard === cardData?.heading && "text-richblack-800"
-                        } font-semibold text-[20px]`}
+                    className={` ${currentCard === cardData?.heading && "text-richblack-800" } font-semibold text-[20px]`}
                 >
                     {cardData?.heading}
                 </div>
@@ -34,7 +33,7 @@ const CourseCard = ({ cardData, currentCard, setCurrentCard }) => {
                 {/* Flow Chart */}
                 <div className="flex items-center gap-2 text-[16px]">
                     <ImTree />
-                    <p>{cardData?.lessionNumber} Lession</p>
+                    <p>{cardData?.lessonNumber} Lession</p>
                 </div>
             </div>
 
