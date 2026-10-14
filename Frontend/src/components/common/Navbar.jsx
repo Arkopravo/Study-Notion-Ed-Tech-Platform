@@ -13,41 +13,50 @@ import { apiConnector } from "../../services/apiconnector";
 
 
 
-const subLinks = [
-    {title: "Python", link: "/catalog/python",},
-    {title: "javascript", link: "/catalog/javascript",},
-    {title: "web development", link: "/catalog/web-development",},
-    {title: "Android Development", link: "/catalog/Android Development",},
-];
+// const subLinks = [
+//     {title: "Python", link: "/catalog/python",},
+//     {title: "javascript", link: "/catalog/javascript",},
+//     {title: "web development", link: "/catalog/web-development",},
+//     {title: "Android Development", link: "/catalog/Android Development",},
+// ];
 
 
 const Navbar = () => {
 
     const location = useLocation();
     const matchRoute = (route) => {
-        return matchPath({path: route}, location.pathname);
+        return matchPath({ path: route }, location.pathname);
     }
 
-    const {token} = useSelector((state) => state.auth);
-    const {user} = useSelector((state) => state.profile);
-    const {totalItems} = useSelector((state) => state.cart);
+    const { token } = useSelector((state) => state.auth);
+    const { user } = useSelector((state) => state.profile);
+    const { totalItems } = useSelector((state) => state.cart);
 
-    // const [subLinks, setSubLinks] = useState([]);
+    const [subLinks, setSubLinks] = useState([]);
     const [loading, setLoading] = useState(false)
 
-    // useEffect(() => {
-    //     ;(async () => {
-    //         setLoading(true);
-    //         try {
-    //             const result = await apiConnector("GET", categories.CATEGORIES_API);
-    //             console.log("Catalog result -> ", result);
-    //             setSubLinks(result.data.data);
-    //         } catch (error) {
-    //             console.log("Could not fetch Catalog in navbar.", error);
-    //         }
-    //         setLoading(false);
-    //     })()
-    // }, []);
+    useEffect(() => {
+        (async () => {
+            setLoading(true);
+            try {
+                const result = await apiConnector("GET", categories.CATEGORIES_API);
+                console.log("Catalog result -> ", result);
+                // setSubLinks(result?.data?.data);    
+
+                const categoryData = result?.data?.data;
+
+                if (categoryData) {
+                    setSubLinks(categoryData)
+                    console.log("Sub Links set successfully:", categoryData)
+                }
+                // console.log("Sub Links -> ", subLinks);
+            } catch (error) {
+                console.log("Could not fetch Catalog in navbar.", error);
+            }
+            setLoading(false);
+        })();
+    }, []);
+    console.log("Sub Links -> ", subLinks);
 
     return (
         <div className={`flex h-14 items-center justify-center border-b border-b-richblack-700 transition-all duration-200 ${location.pathname !== "/" ? "bg-richblack-800" : ""}`}>
@@ -72,22 +81,23 @@ const Navbar = () => {
 
                                                 <div className="invisible absolute left-[50%] top-[50%] z-1000 flex w-50 translate-x-[-50%] translate-y-[3em] flex-col rounded-lg bg-richblack-5 p-4 text-richblack-900 opacity-0 transition-all duration-150 group-hover:visible group-hover:translate-y-[1.65em] group-hover:opacity-100 lg:w-75">
                                                     <div className="absolute left-[50%] top-0 -z-10 h-6 w-6 translate-x-[80%] translate-y-[-40%] rotate-45 select-none rounded bg-richblack-5"></div>
-                                                    {
+                                                    {/* {
                                                         loading ? (
                                                             <p className="text-center">Loading...</p>
                                                         ) : subLinks.length ? (
                                                             <div>
                                                                 {
-                                                                    // subLinks?.filter((sublink) => sublink?.courses?.length > 0)?.map((sublink, i) => (
-                                                                    //     <Link to={`/catalog/${sublink.link}`} key={i} className="rounded-lg bg-transparent py-4 pl-4 hover:bg-richblack-50">
-                                                                    //         <p>{sublink.title}</p>
-                                                                    //     </Link>
-                                                                    // ))
-                                                                    subLinks.map((subLink, i) => (
-                                                                        <Link to={subLink.link} className="block rounded-lg bg-transparent py-4 pl-4 hover:bg-richblack-50" key={i}>
-                                                                            <p>{subLink.title}</p>
+                                                                    subLinks?.filter((sublink) => sublink?.courses?.length > 0)?.map((sublink, i) => (
+                                                                        <Link to={"/"} key={i} className="rounded-lg bg-transparent py-4 pl-4 hover:bg-richblack-50">
+                                                                            <p>{sublink.name}</p>
                                                                         </Link>
                                                                     ))
+
+                                                                    // subLinks.map((subLink, i) => (
+                                                                    //     <Link to={subLink.link} className="block rounded-lg bg-transparent py-4 pl-4 hover:bg-richblack-50" key={i}>
+                                                                    //         <p>{subLink.title}</p>
+                                                                    //     </Link>
+                                                                    // ))
                                                                 }
                                                             </div>
                                                         ) : (
@@ -95,13 +105,35 @@ const Navbar = () => {
                                                                 <p className="text-center">No Courses Found</p>
                                                             </div>
                                                         )
+                                                    } */}
+
+                                                    {
+                                                        loading ? (
+                                                            <p className="text-center">Loading...</p>
+                                                        ) : subLinks && subLinks.length > 0 ? (
+                                                            <div>
+                                                                {
+                                                                    subLinks.map((sublink, i) => (
+                                                                        <Link
+                                                                            to={`/catalog/${sublink?.name?.split(" ").join("-").toLowerCase()}`}
+                                                                            key={i}
+                                                                            className="rounded-lg bg-transparent py-4 pl-4 hover:bg-richblack-50 block"
+                                                                        >
+                                                                            <p>{sublink.name}</p>
+                                                                        </Link>
+                                                                    ))
+                                                                }
+                                                            </div>
+                                                        ) : (
+                                                            <p className="text-center">No Categories Found</p>
+                                                        )
                                                     }
                                                 </div>
                                             </div>
                                         </div>
                                     ) : (
                                         <Link to={link?.path}>
-                                            <p className={`${matchRoute(link?.path)? "text-yellow-25" : "text-richblack-25"}`}>{link.title}</p>
+                                            <p className={`${matchRoute(link?.path) ? "text-yellow-25" : "text-richblack-25"}`}>{link.title}</p>
                                         </Link>
                                     )
                                 }
