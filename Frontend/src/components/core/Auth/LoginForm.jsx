@@ -68,6 +68,11 @@ const LoginForm = () => {
             </label>
 
             <button type="submit" className="mt-6 rounded-lg bg-yellow-50 py-2 px-3 font-medium text-richblack-900">Sign In</button>
+
+            <p className="flex flex-row justify-center items-center text-center text-sm text-richblack-100">
+                New User {" "} ?
+                <Link to="/signup" className="px-2 font-semibold text-yellow-50 hover:underline" >Sign Up</Link>
+            </p>
         </form>
     )
 }

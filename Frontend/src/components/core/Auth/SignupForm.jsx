@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ACCOUNT_TYPE } from "../../../utils/constants";
 import Tab from "../../common/Tab"
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { AiOutlineEye, AiOutlineEyeInvisible } from "react-icons/ai";
 import toast from "react-hot-toast";
@@ -181,6 +181,10 @@ const SignupForm = () => {
                 </div>
 
                 <button typr="submit" className="mt-6 rounded-lg bg-yellow-50 py-2 px-3 font-medium text-richblack-900">Create Account</button>
+                <p className="flex flex-row justify-center items-center text-center text-sm text-richblack-100">
+                    Already an User {" "} ?
+                <Link to="/login" className="px-2 font-semibold text-yellow-50 hover:underline" >Login</Link>
+            </p>
             </form>
         </div>
     )

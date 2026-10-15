@@ -50,6 +50,7 @@ const Navbar = () => {
         fetchSublinks();
     }, []);
     console.log("Sublinks -> ", subLinks);
+    
 
     // const [subLinks, setSubLinks] = useState([]);
     // useEffect(() => {
