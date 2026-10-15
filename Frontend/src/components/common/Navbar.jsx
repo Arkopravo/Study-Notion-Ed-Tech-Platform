@@ -14,10 +14,10 @@ import { apiConnector } from "../../services/apiconnector";
 
 
 // const subLinks = [
-//     {title: "Python", link: "/catalog/python",},
-//     {title: "javascript", link: "/catalog/javascript",},
-//     {title: "web development", link: "/catalog/web-development",},
-//     {title: "Android Development", link: "/catalog/Android Development",},
+//     { title: "Python", link: "/catalog/python", },
+//     { title: "javascript", link: "/catalog/javascript", },
+//     { title: "web development", link: "/catalog/web-development", },
+//     { title: "Android Development", link: "/catalog/Android Development", },
 // ];
 
 
@@ -32,31 +32,48 @@ const Navbar = () => {
     const { user } = useSelector((state) => state.profile);
     const { totalItems } = useSelector((state) => state.cart);
 
-    const [subLinks, setSubLinks] = useState([]);
-    const [loading, setLoading] = useState(false)
+    // const [loading, setLoading] = useState(false)
 
+
+    const [subLinks, setSubLinks] = useState([]);
+    
     useEffect(() => {
-        (async () => {
-            setLoading(true);
+        const fetchSublinks = async() => {
             try {
                 const result = await apiConnector("GET", categories.CATEGORIES_API);
-                console.log("Catalog result -> ", result);
-                // setSubLinks(result?.data?.data);    
-
-                const categoryData = result?.data?.data;
-
-                if (categoryData) {
-                    setSubLinks(categoryData)
-                    console.log("Sub Links set successfully:", categoryData)
-                }
-                // console.log("Sub Links -> ", subLinks);
-            } catch (error) {
-                console.log("Could not fetch Catalog in navbar.", error);
+                console.log("get categories result -> ", result);
+                setSubLinks(result?.data?.data);
+            } catch(error) {
+                console.log("Error at navbar calling for sublinks", error);
             }
-            setLoading(false);
-        })();
+        }
+        fetchSublinks();
     }, []);
-    console.log("Sub Links -> ", subLinks);
+    console.log("Sublinks -> ", subLinks);
+
+    // const [subLinks, setSubLinks] = useState([]);
+    // useEffect(() => {
+    //     (async () => {
+    //         setLoading(true);
+    //         try {
+    //             const result = await apiConnector("GET", categories.CATEGORIES_API);
+    //             console.log("Catalog result -> ", result);
+    //             // setSubLinks(result?.data?.data);    
+
+    //             const categoryData = result?.data?.data;
+
+    //             if (categoryData) {
+    //                 setSubLinks(categoryData)
+    //                 console.log("Sub Links set successfully:", categoryData)
+    //             }
+    //             // console.log("Sub Links -> ", subLinks);
+    //         } catch (error) {
+    //             console.log("Could not fetch Catalog in navbar.", error);
+    //         }
+    //         setLoading(false);
+    //     })();
+    // }, []);
+    // console.log("Sub Links -> ", subLinks);
 
     return (
         <div className={`flex h-14 items-center justify-center border-b border-b-richblack-700 transition-all duration-200 ${location.pathname !== "/" ? "bg-richblack-800" : ""}`}>
@@ -108,25 +125,15 @@ const Navbar = () => {
                                                     } */}
 
                                                     {
-                                                        loading ? (
-                                                            <p className="text-center">Loading...</p>
-                                                        ) : subLinks && subLinks.length > 0 ? (
-                                                            <div>
-                                                                {
-                                                                    subLinks.map((sublink, i) => (
-                                                                        <Link
-                                                                            to={`/catalog/${sublink?.name?.split(" ").join("-").toLowerCase()}`}
-                                                                            key={i}
-                                                                            className="rounded-lg bg-transparent py-4 pl-4 hover:bg-richblack-50 block"
-                                                                        >
-                                                                            <p>{sublink.name}</p>
-                                                                        </Link>
-                                                                    ))
-                                                                }
-                                                            </div>
-                                                        ) : (
-                                                            <p className="text-center">No Categories Found</p>
-                                                        )
+                                                        subLinks.length ? (
+                                                            subLinks.map((subLink, index) => (
+                                                                // To Do: fix the links
+                                                                <Link to={`${subLink.link}`} key={index}>
+                                                                    {subLink.name}
+                                                                </Link>
+                                                            ))
+
+                                                        ) : (<div></div>)
                                                     }
                                                 </div>
                                             </div>
