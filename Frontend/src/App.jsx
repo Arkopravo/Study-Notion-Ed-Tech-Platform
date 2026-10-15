@@ -2,6 +2,9 @@ import { Route, Routes } from 'react-router-dom';
 import Home from './pages/Home';
 import About from './pages/About';
 import Navbar from './components/common/Navbar';
+import OpenRoute from './components/core/Auth/OpenRoute';
+import Login from './pages/Login';
+import Signup from './pages/Signup';
 
 
 const App = () => {
@@ -11,6 +14,14 @@ const App = () => {
       <Routes>
         <Route path='/' element={<Home/>} />
         <Route path='/about' element={<About/>} />
+
+        {/* Open Route - for Only Non Logged in User */}
+        <Route path='login' element={
+          <OpenRoute><Login/></OpenRoute>
+        }/>
+        <Route path='signup' element={
+          <OpenRoute><Signup/></OpenRoute>
+        }/>
       </Routes>
     </div>
   )
