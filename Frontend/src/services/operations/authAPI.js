@@ -86,7 +86,7 @@ export function login(email, password, navigate) {
         const toastId = toast.loading("Loading...");
         dispatch(setLoading(true));
         try {
-            const response = apiConnector("POST", LOGIN_API, { email, password });
+            const response = await apiConnector("POST", LOGIN_API, { email, password });
             console.log("LOGIN API RESPONSE............", response);
             if (!response.data.success) {
                 throw new Error(response.data.message);
@@ -97,12 +97,13 @@ export function login(email, password, navigate) {
 
             const userImage = response?.data?.user?.image
                 ? response.data.user.image
-                : `https://api.dicebear.com/10.x/initials/svg?seed=${response.data.user.firstName}%20${response.data.user.lastName}`;
+                : `https://api.dicebear.com/10.x/initials/svg?seed=${response.data.existingUser.firstName}%20${response.data.existingUser.lastName}`;
             dispatch(setUser({ ...response.data.user, image: userImage }));
             localStorage.setItem("token", JSON.stringify(response.data.token));
             navigate("/dashboard/my-profile");
         } catch (error) {
             console.log("LOGIN API ERROR............", error);
+            console.log("Error occured at login auth-> ", error?.response?.data?.message || error?.message);
             toast.error("Login Failed");
         }
         dispatch(setLoading(false));
