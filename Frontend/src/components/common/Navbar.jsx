@@ -151,7 +151,7 @@ const Navbar = () => {
                 </nav>
 
                 {/* Login/signup/dashboard */}
-                <div className="hidden items-center gap-x-4 md:flex">
+                <div className="hidden items-center gap-x-4 md:flex"> 
                     {
                         user && user?.accountType !== ACCOUNT_TYPE.INSTRUCTOR && (
                             <Link to="/dashboard/cart" className="relative">

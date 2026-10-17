@@ -16,6 +16,7 @@ const UpdatePassword = () => {
     const [formData, setFormData] = useState({ password: "", confirmPassword: "" });
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+    
     const { password, confirmPassword } = formData;
 
     const handleOnChange = (e) => {

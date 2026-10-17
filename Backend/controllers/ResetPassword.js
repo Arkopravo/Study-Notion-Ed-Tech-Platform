@@ -34,7 +34,7 @@ exports.resetPasswordToken = async (req, res) => {
         );
 
         // To Do: change the front end url to env file and use process.env
-        const url = `http://localhost:3000/update-password/${token}`;
+        const url = `http://localhost:5173/update-password/${token}`;
 
         await mailSender(normalizeEmail, "Password reset link", `Link: ${url}`);
 
