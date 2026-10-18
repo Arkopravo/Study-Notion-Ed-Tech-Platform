@@ -17,6 +17,7 @@ const VerifyEmail = () => {
         if(!signupData) {
             navigate("/signup");
         }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     const handleOnSubmit = (e) => {
@@ -68,11 +69,11 @@ const VerifyEmail = () => {
                         <div className="mt-6 flex items-center justify-between">
                             <Link to="/signup">
                                 <p className="text-richblack-5 flex items-center gap-x-2"><BiArrowBack/> Back to SignUp</p>
-                            </Link>
+                            </Link> 
 
                             <button
-                                className=""
-                                onClick={() => dispatch(sendotp(signupData.email))}
+                                className="flex items-center text-blue-100 gap-x-2"
+                                onClick={() => dispatch(sendotp(signupData.email, navigate))}
                             >
                                 <RxCountdownTimer />Resend it
                             </button>
