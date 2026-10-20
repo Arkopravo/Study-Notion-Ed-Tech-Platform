@@ -16,6 +16,7 @@ const ProfileDropdown = () => {
   const ref = useRef(null);
 
   useOnClickOutside(ref, () => setOpen(false));
+
   if(!user) return null;
 
   return (
@@ -35,7 +36,7 @@ const ProfileDropdown = () => {
             <Link to="/dashboard/my-profile" onClick={() => setOpen(false)}>
               <div className="flex w-full items-center gap-x-1 py-2.5 px-3 text-sm text-richblack-100 hover:bg-richblack-700 hover:text-richblack-25">
                 <VscDashboard className="text-lg" />
-                Dashboard
+                DashBoard
               </div>
             </Link>
 
