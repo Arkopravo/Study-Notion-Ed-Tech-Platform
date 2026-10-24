@@ -235,7 +235,7 @@ details > summary::-webkit-details-marker {
 .blackButton {
   @apply cursor-pointer rounded-md bg-richblack-800 px-5 py-2 font-semibold text-richblack-5;
 }
-.lable-style {
+.label-style {
   @apply text-[14px] text-richblack-5;
 }
 .form-style {
