@@ -9,7 +9,7 @@ import useOnClickOutside from "../../../hooks/useOnClickOutside";
 
 const ProfileDropdown = () => {
 
-  const {user} = useSelector((state) => state.profile);
+  const { user } = useSelector((state) => state.profile);
   const [open, setOpen] = useState(false);
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -17,7 +17,7 @@ const ProfileDropdown = () => {
 
   useOnClickOutside(ref, () => setOpen(false));
 
-  if(!user) return null;
+  if (!user) return null;
 
   return (
     <button className="relative" onClick={() => setOpen(true)}>
@@ -44,14 +44,14 @@ const ProfileDropdown = () => {
               onClick={() => {
                 dispatch(logout(navigate))
                 setOpen(false)
-              }}     
+              }}
               className="flex w-full items-center gap-x-1 py-2.5 px-3 text-sm text-richblack-100 hover:bg-richblack-700 hover:text-richblack-25"
             >
               <VscSignOut className="text-lg" />
               Logout
             </div>
           </div>
-        ) 
+        )
       }
     </button>
   )

@@ -31,14 +31,14 @@ const About = () => {
             <img src={BannerImage1} />
             <img src={BannerImage2} />
             <img src={BannerImage3} />
-          </div>          
+          </div>
         </div>
       </section>
 
       <section className="border-b border-richblack-700">
         <div className="mx-auto flex w-11/12 max-w-maxContent flex-col justify-between gap-10 text-richblack-500">
           <div className="h-25"></div>
-          <Quote/>
+          <Quote />
         </div>
       </section>
 
@@ -86,16 +86,16 @@ const About = () => {
               <h1 className="bg-linear-to-b from-[#1FA2FF] via-[#12D8FA] to-[#A6FFCB] text-transparent bg-clip-text text-4xl font-semibold lg:w-[70%]">Our Mission</h1>
               <p className="text-base font-medium text-richblack-300 lg:w-[95%]">
                 Our mission goes beyond just delivering courses online. We wanted to create a vibrant community of learners, where individuals can connect, collaborate, and learn from one another. We believe that knowledge thrives in an environment of sharing and dialogue, and we foster this spirit of collaboration through forums, live sessions, and networking opportunities.
-                </p>
+              </p>
             </div>
           </div>
         </div>
       </section>
 
-      <Stats/>
+      <Stats />
       <section className="mx-auto mt-20 flex w-11/12 max-w-maxContent flex-col justify-between gap-10 text-white">
-        <LearningGrid/>
-        <ContactFormSection/>
+        <LearningGrid />
+        <ContactFormSection />
       </section>
 
       <div className="relative mx-auto my-20 flex w-11/12 max-w-maxContent flex-col items-center justify-between gap-8 bg-richblack-900 text-white">
@@ -105,7 +105,7 @@ const About = () => {
         </h1>
         <ReviewSlider />
       </div>
-      <Footer/>
+      <Footer />
     </div>
   )
 }

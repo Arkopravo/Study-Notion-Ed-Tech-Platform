@@ -13,6 +13,7 @@ const ContactUsForm = () => {
         try {
             setLoading(true);
             const result = await apiConnector("POST", contactusEndpoint.CONTACT_US_API, data);
+            console.log("Contact us form result -> ", result);
             setLoading(false);
         } catch(error) {
             console.log("ERROR MESSAGE - ", error.message);
