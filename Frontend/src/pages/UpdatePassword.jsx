@@ -39,7 +39,7 @@ const UpdatePassword = () => {
                 ) : (
                     <div className="max-w-125 p-4 lg:p-8">
                         <h1 className="text-richblack-5 text-[1.875rem] font-semibold leading-[2.37rem] ">Choose new password</h1>
-                        <p className="text-richblack-100 my-4 text-[1.125rem] leading-6.5">
+                        <p className="text-richblack-100 my-4 text-[1.125rem] leading-6.5"> 
                             Almost done. Enter your new passsword and your'e all set
                         </p>
 
