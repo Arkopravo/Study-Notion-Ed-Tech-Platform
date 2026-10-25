@@ -1,5 +1,4 @@
 
-
 const IconBtn = ({text, onclick, children, disabled, outline=false, customClasses, type}) => {
   return (
     <button 
@@ -24,4 +23,4 @@ const IconBtn = ({text, onclick, children, disabled, outline=false, customClasse
   )
 }
 
-export default IconBtn
+export default IconBtn;

@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/rules-of-hooks */
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
@@ -8,8 +7,6 @@ import { logout } from "../../../services/operations/authAPI";
 import { VscSignOut } from "react-icons/vsc";
 import ConfirmationModal from "../../common/confirmationModal";
 
-
-import { ACCOUNT_TYPE } from "../../../utils/constants";
 
 const Sidebar = () => {
 
@@ -34,15 +31,6 @@ const Sidebar = () => {
       <div className="flex flex-col">
         {
           sidebarLinks.map((link) => {
-
-            console.log("Logged-in user:", user);
-            console.log("Account type from DB:", user?.accountType);
-            console.log("Student constant:", ACCOUNT_TYPE.STUDENT);
-            console.log(
-              "Account types match:",
-              user?.accountType === ACCOUNT_TYPE.STUDENT
-            );
-            
             if (link.type && user?.accountType !== link.type) return null
             return (
               <SidebarLink key={link.id} link={link} iconName={link.icon} />
@@ -52,7 +40,7 @@ const Sidebar = () => {
       </div>
 
       <div className="mx-auto mt-6 mb-6 h-px w-10/12 bg-richblack-700" />
-      
+
       <div className="flex flex-col">
         <SidebarLink link={{ name: "Settings", path: "/dashboard/settings" }} iconName="VscSettingsGear" />
         <button
@@ -74,7 +62,7 @@ const Sidebar = () => {
       </div>
       {confirmationModal && <ConfirmationModal modalData={confirmationModal} />}
     </div>
-    
+
   )
 }
 

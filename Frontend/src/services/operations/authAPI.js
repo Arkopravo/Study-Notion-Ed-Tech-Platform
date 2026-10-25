@@ -1,6 +1,6 @@
 import { toast } from "react-hot-toast";
 import { setLoading, setToken } from "../../slices/authSlice";
-import { setUser } from "../../slices/profileSlice.js";
+import { setUser} from "../../slices/profileSlice.js";
 import { resetCart } from "../../slices/cartSlice.js";
 import { apiConnector } from "../apiconnector";
 import { endpoints } from "../apis.js";
@@ -12,6 +12,8 @@ const {
     RESETPASSTOKEN_API,
     RESETPASSWORD_API,
 } = endpoints;
+
+
 
 export function sendotp(email, navigate) {
     return async (dispatch) => {
