@@ -9,33 +9,64 @@ import ForgotPassword from './pages/ForgotPassword';
 import UpdatePassword from './pages/UpdatePassword';
 import VerifyEmail from './pages/VerifyEmail';
 import ContactUs from './pages/ContactUs';
+import PrivateRoute from './components/core/Auth/PrivateRoute';
+import Dashboard from './pages/Dashboard';
+import MyProfile from './components/core/Dashboard/MyProfile';
+import { useSelector } from 'react-redux';
+import { ACCOUNT_TYPE } from './utils/constants';
+import Instructor from './components/core/Dashboard/Instructor';
+import MyCourses from './components/core/Dashboard/MyCourses';
 
 
 const App = () => {
+
+  const {user} = useSelector((state) => state.profile);
+
   return (
     <div className='w-screen min-h-screen bg-richblack-900 flex flex-col font-inter'>
-      <Navbar/>
+      <Navbar />
       <Routes>
-        <Route path='/' element={<Home/>} />
-        <Route path='/about' element={<About/>} />
-        <Route path='/contact' element={<ContactUs/>} />
+        <Route path='/' element={<Home />} />
+        <Route path='/about' element={<About />} />
+        <Route path='/contact' element={<ContactUs />} />
 
         {/* Open Route - for Only Non Logged in User */}
         <Route path='login' element={
-          <OpenRoute><Login/></OpenRoute>
-        }/>
+          <OpenRoute><Login /></OpenRoute>
+        } />
         <Route path='forgot-password' element={
-          <OpenRoute><ForgotPassword/></OpenRoute>
-        }/>
+          <OpenRoute><ForgotPassword /></OpenRoute>
+        } />
         <Route path='update-password/:id' element={
-          <OpenRoute><UpdatePassword/></OpenRoute>
-        }/>
+          <OpenRoute><UpdatePassword /></OpenRoute>
+        } />
         <Route path='signup' element={
-          <OpenRoute><Signup/></OpenRoute>
-        }/>
+          <OpenRoute><Signup /></OpenRoute>
+        } />
         <Route path='verify-email' element={
-          <OpenRoute><VerifyEmail/></OpenRoute>
-        }/>
+          <OpenRoute><VerifyEmail /></OpenRoute>
+        } />
+
+        {/* Private Route - for Only Logged in User */}
+        <Route element={
+          <PrivateRoute><Dashboard /></PrivateRoute>
+        }>
+          {/* Route for all users */}
+          <Route path='dashboard/my-profile' element={<MyProfile/>} />
+
+          {/* Route only for Instructors */}
+          {
+            user?.accountType === ACCOUNT_TYPE.INSTRUCTOR && (
+              <>
+                <Route path='dashboard/enrolled-courses' element={<Instructor/>} />
+                <Route path="dashboard/my-courses" element={<MyCourses />} />
+                {/* <Route path="dashboard/add-course" element={<AddCourse />} /> */}
+              </>
+            )
+          }
+
+          {/* Route only for Students */}
+        </Route>
       </Routes>
     </div>
   )

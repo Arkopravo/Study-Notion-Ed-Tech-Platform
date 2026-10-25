@@ -95,10 +95,11 @@ export function login(email, password, navigate) {
             toast.success("Login Successful");
             dispatch(setToken(response.data.token));
 
-            const userImage = response?.data?.user?.image
-                ? response.data.user.image
-                : `https://api.dicebear.com/10.x/initials/svg?seed=${response.data.existingUser.firstName}%20${response.data.existingUser.lastName}`;
-            dispatch(setUser({ ...response.data.user, image: userImage }));
+            const user = response.data.existingUser;
+            const userImage = user.image
+                ? user.image
+                : `https://api.dicebear.com/10.x/initials/svg?seed=${user.firstName}%20${user.lastName}`;
+            dispatch(setUser({ ...user, image: userImage }));
             localStorage.setItem("token", JSON.stringify(response.data.token));
             navigate("/dashboard/my-profile");
         } catch (error) {
