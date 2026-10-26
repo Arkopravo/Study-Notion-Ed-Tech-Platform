@@ -78,7 +78,6 @@ const App = () => {
                 <Route path='dashboard/instructor' element={<Instructor/>} />
                 <Route path="dashboard/my-courses" element={<MyCourses />} />
                 <Route path="dashboard/add-courses" element={<AddCourse />} />
-                {/* <Route path="dashboard/add-course" element={<AddCourse />} /> */}
               </>
             )
           }
