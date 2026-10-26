@@ -36,7 +36,7 @@ const EnrolledCourses = () => {
     <div>
       <div className="text-3xl text-richblack-50">Enrolled Courses</div>
       {
-        enrolledCourses ? (
+        !enrolledCourses ? (
           <div className="grid min-h-[calc(100vh-3.5rem)] place-items-center">
             <div className="spinner"></div>
           </div>
@@ -45,7 +45,6 @@ const EnrolledCourses = () => {
             You have not enrolled in any course yet.
             {/* TODO: Modify this Empty State */}
           </p>
-          
         ) : (
           <div className="my-8 text-richblack-5">
             <div className="flex rounded-t-lg bg-richblack-500 ">

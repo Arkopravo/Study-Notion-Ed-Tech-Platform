@@ -24,7 +24,7 @@ export const sidebarLinks = [
   {
     id: 4,
     name: "Add Course",
-    path: "/dashboard/add-course",
+    path: "/dashboard/add-courses",
     type: ACCOUNT_TYPE.INSTRUCTOR,
     icon: "VscAdd",
   },
