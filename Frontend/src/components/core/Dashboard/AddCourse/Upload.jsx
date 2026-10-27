@@ -1,5 +1,4 @@
-import { useEffect, useRef, useState } from "react";
-import { useSelector } from "react-redux";
+import { useEffect, useState } from "react";
 import ReactPlayer from 'react-player';
 import { useDropzone } from "react-dropzone";
 import { FiUploadCloud } from "react-icons/fi"
@@ -12,20 +11,20 @@ const Upload = ({ name, label, register, setValue, errors, video = false, viewDa
 
     const previewFile = (file) => {
         // console.log(file)
-        const reader = new FileReader()
-        reader.readAsDataURL(file)
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
         reader.onloadend = () => {
-            setPreviewSource(reader.result)
+            setPreviewSource(reader.result);
         }
     };
 
-    const inputRef = useRef(null);
-
     const onDrop = (acceptedFiles) => {
-        const file = acceptedFiles[0]
+        const file = acceptedFiles[0];
+        console.log("Accepted files:", acceptedFiles);
+
         if (file) {
-            previewFile(file)
-            setSelectedFile(file)
+            previewFile(file);
+            setSelectedFile(file);
         }
     };
     const { getRootProps, getInputProps, isDragActive } = useDropzone({
@@ -81,7 +80,8 @@ const Upload = ({ name, label, register, setValue, errors, video = false, viewDa
                             <div className="flex w-full flex-col items-center p-6"
                                 {...getRootProps()}
                             >
-                                <input {...getInputProps()} ref={inputRef} />
+                                {/* <input {...getInputProps()} ref={inputRef} /> */}
+                                <input {...getInputProps()} />
                                 <div className="grid aspect-square w-14 place-items-center rounded-full bg-pure-greys-800">
                                     <FiUploadCloud className="text-2xl text-yellow-50" />
                                 </div>

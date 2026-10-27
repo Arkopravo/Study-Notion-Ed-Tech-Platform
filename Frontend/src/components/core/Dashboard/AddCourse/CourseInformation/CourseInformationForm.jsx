@@ -53,14 +53,14 @@ const CourseInformationForm = () => {
     const isFormUpdated = () => {
         const currentValues = getValues();
 
-        if (currentValues.courseTitle !== course.courseName ||
+        if (currentValues.courseTitle !== course.courseName ||    
             currentValues.courseShortDesc !== course.courseDescription ||
             currentValues.coursePrice !== course.price ||
             currentValues.courseTags.toString() !== course.tag.toString() ||
             currentValues.courseBenefits !== course.whatYouWillLearn ||
             currentValues.courseCategory._id !== course.category._id ||
             currentValues.courseRequirements.toString() !==
-            course.instructions.toString() ||
+            course.instructions.toString() ||   
             currentValues.courseImage !== course.thumbnail) {
             return true;
         }
@@ -75,9 +75,9 @@ const CourseInformationForm = () => {
             // console.log("now course:", course)
             // console.log("Has Form Changed:", isFormUpdated())
             if (isFormUpdated()) {
-                const currentValues = getValues()
-                const formData = new FormData()
-                // console.log(data)
+                const currentValues = getValues();
+                const formData = new FormData();
+
                 formData.append("courseId", course._id)
                 if (currentValues.courseTitle !== course.courseName) {
                     formData.append("courseName", data.courseTitle)
@@ -109,37 +109,41 @@ const CourseInformationForm = () => {
                 if (currentValues.courseImage !== course.thumbnail) {
                     formData.append("thumbnailImage", data.courseImage)
                 }
+
                 // console.log("Edit Form data: ", formData)
-                setLoading(true)
-                const result = await editCourseDetails(formData, token)
-                setLoading(false)
+                setLoading(true);
+                const result = await editCourseDetails(formData, token);
+                setLoading(false);
+
                 if (result) {
-                    dispatch(setStep(2))
-                    dispatch(setCourse(result))
+                    dispatch(setStep(2));
+                    dispatch(setCourse(result));
                 }
             } else {
-                toast.error("No changes made to the form")
+                toast.error("No changes made to the form");
             }
-            return
+            return;
         }
 
-        const formData = new FormData()
-        formData.append("courseName", data.courseTitle)
-        formData.append("courseDescription", data.courseShortDesc)
-        formData.append("price", data.coursePrice)
-        formData.append("tag", JSON.stringify(data.courseTags))
-        formData.append("whatYouWillLearn", data.courseBenefits)
-        formData.append("category", data.courseCategory)
-        formData.append("status", COURSE_STATUS.DRAFT)
-        formData.append("instructions", JSON.stringify(data.courseRequirements))
-        formData.append("thumbnailImage", data.courseImage)
-        setLoading(true)
-        const result = await addCourseDetails(formData, token)
+        const formData = new FormData();
+        formData.append("courseName", data.courseTitle);
+        formData.append("courseDescription", data.courseShortDesc);
+        formData.append("price", data.coursePrice);
+        formData.append("tag", JSON.stringify(data.courseTags));
+        formData.append("whatYouWillLearn", data.courseBenefits);
+        formData.append("category", data.courseCategory);
+        formData.append("status", COURSE_STATUS.DRAFT);
+        formData.append("instructions", JSON.stringify(data.courseRequirements));
+        formData.append("thumbnailImage", data.courseImage);
+
+        setLoading(true);
+        const result = await addCourseDetails(formData, token);
+        
         if (result) {
-            dispatch(setStep(2))
-            dispatch(setCourse(result))
+            dispatch(setStep(2));
+            dispatch(setCourse(result));
         }
-        setLoading(false)
+        setLoading(false);
     };
 
     return (

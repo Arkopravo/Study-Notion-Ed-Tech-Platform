@@ -19,7 +19,7 @@ const RenderSteps = () => {
             <div className='relative mb-2 flex w-full justify-center'>
                 {
                     steps.map((item) => (
-                        <div>
+                        <>
                             <div key={item.id} className='flex flex-col items-center'>
                                 <button
                                     className={`grid cursor-default aspect-square w-8.5 place-items-center rounded-full border ${step === item.id
@@ -39,15 +39,12 @@ const RenderSteps = () => {
 
                             {
                                 item.id !== steps.length && (
-                                    <div>
-                                        <div
-                                            className={`h-4.25 w-[33%]  border-dashed border-b-2 ${step > item.id ? "border-yellow-50" : "border-richblack-500"
-                                                } `}
-                                        ></div>
-                                    </div>
+                                    <>
+                                        <div className={`h-4.25 w-[33%]  border-dashed border-b-2 ${step > item.id ? "border-yellow-50" : "border-richblack-500"} `}></div>
+                                    </>
                                 )
                             }
-                        </div>
+                        </>
                     ))
                 }
             </div>
