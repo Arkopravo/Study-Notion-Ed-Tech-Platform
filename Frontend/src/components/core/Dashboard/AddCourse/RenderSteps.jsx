@@ -16,7 +16,7 @@ const RenderSteps = () => {
 
     return (
         <div>
-            <div className='relative mb-2 flex w-full justify-center gap-x-5'>
+            <div className='relative mb-2 flex w-full justify-center'>
                 {
                     steps.map((item) => (
                         <div>
@@ -31,7 +31,7 @@ const RenderSteps = () => {
                                         step > item.id ? (
                                             <FaCheck className='font-bold text-richblack-900' />
                                         ) : (
-                                            item.id 
+                                            item.id
                                         )
                                     }
                                 </button>

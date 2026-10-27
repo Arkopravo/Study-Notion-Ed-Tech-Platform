@@ -1,14 +1,16 @@
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { HiOutlineCurrencyRupee } from "react-icons/hi";
-import { fetchCourseCategories } from "../../../../../services/operations/courseDetailsAPI";
+import { addCourseDetails, editCourseDetails, fetchCourseCategories } from "../../../../../services/operations/courseDetailsAPI";
 import ChipInput from "./ChipInput";
 import Upload from "../Upload";
 import { useDispatch, useSelector } from "react-redux";
 import RequirementsField from "./RequirementsField";
 import IconBtn from "../../../../common/IconBtn";
 import { MdNavigateNext } from "react-icons/md";
-import { setStep } from "../../../../../slices/courseSlice";
+import { setCourse, setStep } from "../../../../../slices/courseSlice";
+import toast from "react-hot-toast";
+import { COURSE_STATUS } from "../../../../../utils/constants";
 
 const CourseInformationForm = () => {
 
@@ -17,7 +19,8 @@ const CourseInformationForm = () => {
     const [loading, setLoading] = useState(false);
     const [courseCategories, setCourseCategories] = useState([]);
 
-    const {course, editCourse} = useSelector((state) => state.course);
+    const { course, editCourse } = useSelector((state) => state.course);
+    const { token } = useSelector((state) => state.auth);
     const dispatch = useDispatch();
 
     useEffect(() => {
@@ -30,12 +33,12 @@ const CourseInformationForm = () => {
             }
 
             setLoading(false);
-        }
+        };
 
         getCategories();
 
         // if form is in edit mode
-        if(editCourse) {
+        if (editCourse) {
             setValue("courseTitle", course.courseName)
             setValue("courseShortDesc", course.courseDescription)
             setValue("coursePrice", course.price)
@@ -47,8 +50,96 @@ const CourseInformationForm = () => {
         };
     }, []);
 
-    const onSubmit = async (data) => {
+    const isFormUpdated = () => {
+        const currentValues = getValues();
 
+        if (currentValues.courseTitle !== course.courseName ||
+            currentValues.courseShortDesc !== course.courseDescription ||
+            currentValues.coursePrice !== course.price ||
+            currentValues.courseTags.toString() !== course.tag.toString() ||
+            currentValues.courseBenefits !== course.whatYouWillLearn ||
+            currentValues.courseCategory._id !== course.category._id ||
+            currentValues.courseRequirements.toString() !==
+            course.instructions.toString() ||
+            currentValues.courseImage !== course.thumbnail) {
+            return true;
+        }
+        return false;
+    };
+
+    const onSubmit = async (data) => {
+        // console.log(data);
+        if (editCourse) {
+            // const currentValues = getValues()
+            // console.log("changes after editing form values:", currentValues)
+            // console.log("now course:", course)
+            // console.log("Has Form Changed:", isFormUpdated())
+            if (isFormUpdated()) {
+                const currentValues = getValues()
+                const formData = new FormData()
+                // console.log(data)
+                formData.append("courseId", course._id)
+                if (currentValues.courseTitle !== course.courseName) {
+                    formData.append("courseName", data.courseTitle)
+                }
+                if (currentValues.courseShortDesc !== course.courseDescription) {
+                    formData.append("courseDescription", data.courseShortDesc)
+                }
+                if (currentValues.coursePrice !== course.price) {
+                    formData.append("price", data.coursePrice)
+                }
+                if (currentValues.courseTags.toString() !== course.tag.toString()) {
+                    formData.append("tag", JSON.stringify(data.courseTags))
+                }
+                if (currentValues.courseBenefits !== course.whatYouWillLearn) {
+                    formData.append("whatYouWillLearn", data.courseBenefits)
+                }
+                if (currentValues.courseCategory._id !== course.category._id) {
+                    formData.append("category", data.courseCategory)
+                }
+                if (
+                    currentValues.courseRequirements.toString() !==
+                    course.instructions.toString()
+                ) {
+                    formData.append(
+                        "instructions",
+                        JSON.stringify(data.courseRequirements)
+                    )
+                }
+                if (currentValues.courseImage !== course.thumbnail) {
+                    formData.append("thumbnailImage", data.courseImage)
+                }
+                // console.log("Edit Form data: ", formData)
+                setLoading(true)
+                const result = await editCourseDetails(formData, token)
+                setLoading(false)
+                if (result) {
+                    dispatch(setStep(2))
+                    dispatch(setCourse(result))
+                }
+            } else {
+                toast.error("No changes made to the form")
+            }
+            return
+        }
+
+        const formData = new FormData()
+        formData.append("courseName", data.courseTitle)
+        formData.append("courseDescription", data.courseShortDesc)
+        formData.append("price", data.coursePrice)
+        formData.append("tag", JSON.stringify(data.courseTags))
+        formData.append("whatYouWillLearn", data.courseBenefits)
+        formData.append("category", data.courseCategory)
+        formData.append("status", COURSE_STATUS.DRAFT)
+        formData.append("instructions", JSON.stringify(data.courseRequirements))
+        formData.append("thumbnailImage", data.courseImage)
+        setLoading(true)
+        const result = await addCourseDetails(formData, token)
+        if (result) {
+            dispatch(setStep(2))
+            dispatch(setCourse(result))
+        }
+        setLoading(false)
     };
 
     return (
@@ -161,16 +252,16 @@ const CourseInformationForm = () => {
             <div className="">
                 <label className="text-sm text-richblack-5" htmlFor="courseBenefits">Benefits of the course <sup className="text-pink-200">*</sup></label>
                 <textarea
-                id="courseBenefits"
-                placeholder="Enter benefits of the course"
-                {...register("courseBenefits", { required: true })}
-                className="form-style resize-x-none min-h-32.5 w-full"
+                    id="courseBenefits"
+                    placeholder="Enter benefits of the course"
+                    {...register("courseBenefits", { required: true })}
+                    className="form-style resize-x-none min-h-32.5 w-full"
                 />
                 {
                     errors.courseBenefits && (
-                    <span className="ml-2 text-xs tracking-wide text-pink-200">
-                        Benefits of the course is required
-                    </span>
+                        <span className="ml-2 text-xs tracking-wide text-pink-200">
+                            Benefits of the course is required
+                        </span>
                     )
                 }
             </div>
@@ -203,7 +294,7 @@ const CourseInformationForm = () => {
                     disabled={loading}
                     text={!editCourse ? "Next" : "Save Changes"}
                 >
-                    <MdNavigateNext/>
+                    <MdNavigateNext />
                 </IconBtn>
             </div>
         </form>
