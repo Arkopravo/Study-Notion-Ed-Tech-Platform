@@ -42,6 +42,7 @@ const CourseBuilderForm = () => {
     let result;
 
     if (editSectionName) {
+      // editing section
       result = await updateSection(
         {
           sectionName: data.sectionName,
@@ -52,6 +53,7 @@ const CourseBuilderForm = () => {
       );
       // console.log("edit", result)
     } else {
+      // creating section
       result = await createSection(
         {
           sectionName: data.sectionName,
@@ -73,14 +75,12 @@ const CourseBuilderForm = () => {
 
   const goToNext = () => {
     if (course.courseContent.length === 0) {
-      toast.error("Please add atleast one section")
-      return
+      toast.error("Please add atleast one section");
+      return;
     }
-    if (
-      course.courseContent.some((section) => section.subSection.length === 0)
-    ) {
-      toast.error("Please add atleast one lecture in each section")
-      return
+    if (course.courseContent.some((section) => section.subSection.length === 0)) {
+      toast.error("Please add atleast one lecture in each section");
+      return;
     }
     dispatch(setStep(3));
   };
@@ -116,7 +116,7 @@ const CourseBuilderForm = () => {
         </div>
 
         {/* Button */}
-        <div className="">
+        <div className="flex items-end gap-x-4">
           <IconBtn
             type="submit"
             disabled={loading}
