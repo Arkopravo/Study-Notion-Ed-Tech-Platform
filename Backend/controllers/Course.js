@@ -6,181 +6,181 @@ const { uploadImageToCloudinary } = require("../utils/imageUploader");
 
 
 exports.createCourse = async (req, res) => {
-    try {
-        //  fetch details
-        let { courseName, courseDescription, whatYouWillLearn, price, tag, category, status, instructions } = req.body;
-        const thumbnail = req.files.thumbnailImage;
-        if (!courseName || !courseDescription || !whatYouWillLearn || !price || !tag || !thumbnail || !category) {
-            return res.status(400).json({
-                success: false,
-                message: "All fields required",
-            });
-        }
-
-        // find user and validate
-        const userId = req.user.id;
-
-        // To Do: const instructorDetails = await User.findOne({_id: userId, accountType: "Instructor"});
-        // In Mongoose, the second argument of findById() is a projection, not a filter.
-        const instructorDetails = await User.findById(userId, { accountType: "Instructor" });
-        if (!instructorDetails) {
-            return res.status(400).json({
-                success: false,
-                message: "Instructor not found",
-            });
-        }
-        console.log("Instructor Details -> ", instructorDetails);
-
-        if (!status || status === undefined) {
-            status = "Draft";
-        }
-
-        // find category and validate
-        const categoryDetails = await Category.findById(category);
-        if (!categoryDetails) {
-            return res.status(400).json({
-                success: false,
-                message: "category not found",
-            });
-        }
-        console.log("category Details -> ", categoryDetails);
-
-        // upload image to cloudinary
-        const thumbnailImage = await uploadImageToCloudinary(thumbnail, process.env.FOLDER_NAME);
-        console.log("Thumbnail Image -> ", thumbnailImage);
-
-        // create entry for new course
-        const newCourse = await Course.create({
-            courseName,
-            courseDescription,
-            instructor: instructorDetails._id,
-            whatYouWillLearn: whatYouWillLearn,
-            price,
-            tag: tag,
-            category: categoryDetails._id,
-            status: status,
-            instructions: instructions,
-            thumbnail: thumbnailImage.secure_url
-        });
-
-        // add the new user to schema of the instructor
-        await User.findByIdAndUpdate(
-            { _id: instructorDetails._id },
-            { $push: { courses: newCourse._id } },
-            { returnDocument: 'after' }
-        );
-
-        // Add the new course to the Categories
-        await Category.findByIdAndUpdate(
-            { _id: category },
-            {
-                $push: {
-                    course: newCourse._id,
-                },
-            },
-            { returnDocument: 'after' }
-        );
-
-        return res.status(200).json({
-            success: true,
-            message: "Course created successfully",
-            data: newCourse,
-        });
-    } catch (error) {
-        console.log("Error at create course controller");
-        return res.status(500).json({
-            success: false,
-            message: "Failed to create Course. Please try again",
-            error: error.message
-        });
+  try {
+    //  fetch details
+    let { courseName, courseDescription, whatYouWillLearn, price, tag, category, status, instructions } = req.body;
+    const thumbnail = req.files.thumbnailImage;
+    if (!courseName || !courseDescription || !whatYouWillLearn || !price || !tag || !thumbnail || !category) {
+      return res.status(400).json({
+        success: false,
+        message: "All fields required",
+      });
     }
+
+    // find user and validate
+    const userId = req.user.id;
+
+    // To Do: const instructorDetails = await User.findOne({_id: userId, accountType: "Instructor"});
+    // In Mongoose, the second argument of findById() is a projection, not a filter.
+    const instructorDetails = await User.findById(userId, { accountType: "Instructor" });
+    if (!instructorDetails) {
+      return res.status(400).json({
+        success: false,
+        message: "Instructor not found",
+      });
+    }
+    console.log("Instructor Details -> ", instructorDetails);
+
+    if (!status || status === undefined) {
+      status = "Draft";
+    }
+
+    // find category and validate
+    const categoryDetails = await Category.findById(category);
+    if (!categoryDetails) {
+      return res.status(400).json({
+        success: false,
+        message: "category not found",
+      });
+    }
+    console.log("category Details -> ", categoryDetails);
+
+    // upload image to cloudinary
+    const thumbnailImage = await uploadImageToCloudinary(thumbnail, process.env.FOLDER_NAME);
+    console.log("Thumbnail Image -> ", thumbnailImage);
+
+    // create entry for new course
+    const newCourse = await Course.create({
+      courseName,
+      courseDescription,
+      instructor: instructorDetails._id,
+      whatYouWillLearn: whatYouWillLearn,
+      price,
+      tag: tag,
+      category: categoryDetails._id,
+      status: status,
+      instructions: instructions,
+      thumbnail: thumbnailImage.secure_url
+    });
+
+    // add the new user to schema of the instructor
+    await User.findByIdAndUpdate(
+      { _id: instructorDetails._id },
+      { $push: { courses: newCourse._id } },
+      { returnDocument: 'after' }
+    );
+
+    // Add the new course to the Categories
+    await Category.findByIdAndUpdate(
+      { _id: category },
+      {
+        $push: {
+          course: newCourse._id,
+        },
+      },
+      { returnDocument: 'after' }
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: "Course created successfully",
+      data: newCourse,
+    });
+  } catch (error) {
+    console.log("Error at create course controller");
+    return res.status(500).json({
+      success: false,
+      message: "Failed to create Course. Please try again",
+      error: error.message
+    });
+  }
 };
 
 exports.getAllCourses = async (req, res) => {
-    try {
-        const allCourse = await Course.find(
-            {},
-            {
-                courseName: true,
-                price: true,
-                thumbnail: true,
-                instructor: true,
-                ratingAndReviews: true,
-                studentsEnrolled: true,
-            }
-        ).populate("instructor").exec();
+  try {
+    const allCourse = await Course.find(
+      {},
+      {
+        courseName: true,
+        price: true,
+        thumbnail: true,
+        instructor: true,
+        ratingAndReviews: true,
+        studentsEnrolled: true,
+      }
+    ).populate("instructor").exec();
 
-        return res.status(200).json({
-            success: true,
-            message: "All  courses fetched successfully",
-            data: allCourse,
-        });
-    } catch (error) {
-        console.log("Error at get All Courses controller");
-        return res.status(500).json({
-            success: false,
-            message: "Failed to get All Course. Please try again",
-            error: error.message
-        });
-    }
+    return res.status(200).json({
+      success: true,
+      message: "All  courses fetched successfully",
+      data: allCourse,
+    });
+  } catch (error) {
+    console.log("Error at get All Courses controller");
+    return res.status(500).json({
+      success: false,
+      message: "Failed to get All Course. Please try again",
+      error: error.message
+    });
+  }
 };
 
 exports.getCourseDetails = async (req, res) => {
-    try {
-        const {courseId} = req.body;
-        if(!courseId) {
-            return res.status(400).json({
-                success: false,
-                message: "Course id required",
-            });
-        }
-
-        const courseDetails = await Course.findById(courseId)
-                                                            .populate({
-                                                                path: "instructor",
-                                                                populate: {
-                                                                    path: "additionalDetails"
-                                                                }
-                                                            })
-                                                            .populate({
-                                                                path: "courseContent",
-                                                                populate: {
-                                                                    path: "subSection"
-                                                                }
-                                                            })
-                                                            //.populate("ratingAndReviews")
-                                                            .populate("category")
-                                                            .populate("studentsEnrolled")
-                                                            .exec();
-
-        if(!courseDetails) {
-           return res.status(400).json({
-                success: false,
-                message: "Courses details not found",
-                data: courseDetails,
-            }); 
-        }                                                    
-                
-        return res.status(200).json({
-            success: true,
-            message: "Courses details fetched successfully",
-            data: courseDetails,
-        });
-    } catch (error) {
-        console.log("Error at get Course details controller");
-        return res.status(500).json({
-            success: false,
-            message: "Failed to get Course details. Please try again",
-            error: error.message
-        });
+  try {
+    const { courseId } = req.body;
+    if (!courseId) {
+      return res.status(400).json({
+        success: false,
+        message: "Course id required",
+      });
     }
+
+    const courseDetails = await Course.findById(courseId)
+      .populate({
+        path: "instructor",
+        populate: {
+          path: "additionalDetails"
+        }
+      })
+      .populate({
+        path: "courseContent",
+        populate: {
+          path: "subSection"
+        }
+      })
+      //.populate("ratingAndReviews")
+      .populate("category")
+      .populate("studentsEnrolled")
+      .exec();
+
+    if (!courseDetails) {
+      return res.status(400).json({
+        success: false,
+        message: "Courses details not found",
+        data: courseDetails,
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Courses details fetched successfully",
+      data: courseDetails,
+    });
+  } catch (error) {
+    console.log("Error at get Course details controller");
+    return res.status(500).json({
+      success: false,
+      message: "Failed to get Course details. Please try again",
+      error: error.message
+    });
+  }
 }
 
 exports.editCourse = async (req, res) => {
   try {
-    const { courseId } = req.body
-    const updates = req.body
-    const course = await Course.findById(courseId)
+    const { courseId } = req.body;
+    const updates = req.body;
+    const course = await Course.findById(courseId);
 
     if (!course) {
       return res.status(404).json({ error: "Course not found" })
@@ -190,58 +190,75 @@ exports.editCourse = async (req, res) => {
     // To Do: Check -> if (req.files?.thumbnailImage) {}
     if (req.files) {
       console.log("thumbnail update")
-      const thumbnail = req.files.thumbnailImage
+      const thumbnail = req.files.thumbnailImage;
       const thumbnailImage = await uploadImageToCloudinary(
         thumbnail,
         process.env.FOLDER_NAME
-      )
-      course.thumbnail = thumbnailImage.secure_url
+      );
+      course.thumbnail = thumbnailImage.secure_url;
     }
 
     // Update only the fields that are present in the request body
+    // for (const key in updates) {
+    //   if (updates.hasOwnProperty(key)) {
+    //     if (key === "tag" || key === "instructions") {
+    //       course[key] = JSON.parse(updates[key]);
+    //     } else {
+    //       course[key] = updates[key];
+    //     }
+    //   }
+    // }
+
+
     for (const key in updates) {
-      if (updates.hasOwnProperty(key)) {
+      if (Object.prototype.hasOwnProperty.call(updates, key)) {
+        if (key === "courseId") continue;
+
         if (key === "tag" || key === "instructions") {
-          course[key] = JSON.parse(updates[key])
+          course[key] = JSON.parse(updates[key]);
         } else {
-          course[key] = updates[key]
+          course[key] = updates[key];
         }
       }
     }
 
-    await course.save()
 
-    const updatedCourse = await Course.findOne  ({
-                                                  _id: courseId,
-                                                })
-                                                .populate({
-                                                  path: "instructor",
-                                                  populate: {
-                                                    path: "additionalDetails",
-                                                  },
-                                                })
-                                                .populate("category")
-                                                .populate("ratingAndReviews")
-                                                .populate({
-                                                  path: "courseContent",
-                                                  populate: {
-                                                    path: "subSection",
-                                                  },
-                                                })
-                                                .exec()
+
+
+
+    await course.save();
+
+    const updatedCourse = await Course.findOne({
+      _id: courseId,
+    })
+      .populate({
+        path: "instructor",
+        populate: {
+          path: "additionalDetails",
+        },
+      })
+      .populate("category")
+      .populate("ratingAndReviews")
+      .populate({
+        path: "courseContent",
+        populate: {
+          path: "subSection",
+        },
+      })
+      .exec();
 
     res.json({
       success: true,
       message: "Course updated successfully",
       data: updatedCourse,
-    })
+    });
   } catch (error) {
-    console.error(error)
+    console.error(error);
     res.status(500).json({
       success: false,
       message: "Internal server error",
       error: error.message,
-    })
+    });
   }
 }
 
@@ -250,28 +267,28 @@ exports.getFullCourseDetails = async (req, res) => {
     const { courseId } = req.body
     const userId = req.user.id
     const courseDetails = await Course.findOne({
-                                                _id: courseId,
-                                              })
-                                                .populate({
-                                                  path: "instructor",
-                                                  populate: {
-                                                    path: "additionalDetails",
-                                                  },
-                                                })
-                                                .populate("category")
-                                                .populate("ratingAndReviews")
-                                                .populate({
-                                                  path: "courseContent",
-                                                  populate: {
-                                                    path: "subSection",
-                                                  },
-                                                })
-                                                .exec()
+      _id: courseId,
+    })
+      .populate({
+        path: "instructor",
+        populate: {
+          path: "additionalDetails",
+        },
+      })
+      .populate("category")
+      .populate("ratingAndReviews")
+      .populate({
+        path: "courseContent",
+        populate: {
+          path: "subSection",
+        },
+      })
+      .exec()
 
     let courseProgressCount = await CourseProgress.findOne({
-                                                            courseID: courseId,
-                                                            userId: userId,
-                                                          });
+      courseID: courseId,
+      userId: userId,
+    });
 
     console.log("courseProgressCount : ", courseProgressCount)
 
