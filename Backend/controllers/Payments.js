@@ -152,7 +152,7 @@ const enrollStudents = async (courses, userId, res) => {
             const enrolledCourse = await Course.findOneAndUpdate(
                 { _id: courseId },
                 { $push: { studentsEnrolled: userId } },
-                { new: true }
+                { returnDocument: 'after' }
             )
 
             if (!enrolledCourse) {
@@ -176,7 +176,7 @@ const enrollStudents = async (courses, userId, res) => {
                         courseProgress: courseProgress._id,
                     },
                 },
-                { new: true }
+                { returnDocument: 'after' }
             )
 
             console.log("Enrolled student: ", enrolledStudent)

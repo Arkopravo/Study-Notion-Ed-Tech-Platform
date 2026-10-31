@@ -117,7 +117,7 @@ exports.updateDisplayPicture = async (req, res) => {
     const updatedProfile = await User.findByIdAndUpdate(
       { _id: userId },
       { image: image.secure_url },
-      { new: true }
+      { returnDocument: 'after' }
     )
     return res.status(200).json({
       success: true,

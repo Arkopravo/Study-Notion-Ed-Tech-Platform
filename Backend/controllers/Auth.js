@@ -5,14 +5,21 @@ const bcrypt = require("bcrypt");
 const Profile = require("../models/Profile");
 const jwt = require("jsonwebtoken");
 const mailSender = require("../utils/mailSender");
-const {passwordUpdate} = require("../mail/templates/passwordUpdate");
+const { passwordUpdate } = require("../mail/templates/passwordUpdate");
 
 // send OTP
 exports.sendOTP = async (req, res) => {
   try {
     const { email } = req.body;
+    if (!email) {
+      return res.status(400).json({
+        success: false,
+        message: "Email is required",
+      });
+    }
+    const normalizeEmail = email.trim().toLowerCase();
 
-    const checkUserPresent = await User.findOne({ email });
+    const checkUserPresent = await User.findOne({ email: normalizeEmail });
     if (checkUserPresent) {
       return res.status(401).json({
         success: false,
@@ -39,7 +46,7 @@ exports.sendOTP = async (req, res) => {
     }
     console.log("Result -> ", result);
 
-    const otpPayload = { email, otp };
+    const otpPayload = { email: normalizeEmail, otp };
 
     const otpBody = await OTP.create(otpPayload);
     console.log("OTP Body = ", otpBody);
@@ -54,7 +61,7 @@ exports.sendOTP = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "Failed to send OTP. Please try again",
-      error: error.message
+      error: error.message,
     });
   }
 };
@@ -123,7 +130,7 @@ exports.signUp = async (req, res) => {
     const hashedPassword = await bcrypt.hash(password, 10);
 
     let approved = "";
-		approved === "Instructor" ? (approved = false) : (approved = true);
+    approved === "Instructor" ? (approved = false) : (approved = true);
 
     let profileDetails = await Profile.create({
       gender: null,
@@ -166,7 +173,7 @@ exports.signUp = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "Failed to Sign up. Please try again",
-      error: error.message
+      error: error.message,
     });
   }
 };
@@ -183,7 +190,9 @@ exports.login = async (req, res) => {
     }
 
     let normalizeEmail = email.trim().toLowerCase();
-    const existingUser = await User.findOne({ email: normalizeEmail }).populate("additionalDetails");
+    const existingUser = await User.findOne({ email: normalizeEmail }).populate(
+      "additionalDetails",
+    );
     if (!existingUser) {
       return res.status(403).json({
         success: false,
@@ -216,7 +225,7 @@ exports.login = async (req, res) => {
       expires: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
       httpOnly: true,
     };
-    
+
     return res.cookie("token", token, options).status(200).json({
       success: true,
       token,
@@ -228,7 +237,7 @@ exports.login = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "Failed to Login. Please try again",
-      error: error.message
+      error: error.message,
     });
   }
 };
@@ -243,31 +252,33 @@ exports.changePassword = async (req, res) => {
     if (!oldPassword || !newPassword || !confirmNewPassword) {
       return res.status(400).json({
         success: false,
-        message: "All fields are required"
-      })
+        message: "All fields are required",
+      });
     }
 
     // check newPassword and confirmNewPassword match
     if (confirmNewPassword !== newPassword) {
       return res.status(400).json({
         success: false,
-        message: "newPassword and confirm newPassword doesnot match"
-      })
+        message: "newPassword and confirm newPassword doesnot match",
+      });
     }
 
     const userId = req.user.id;
     const user = await User.findById(userId);
     if (!user) {
       return res.status(404).json({
-        success: false, message: "User not found",
+        success: false,
+        message: "User not found",
       });
     }
 
-    // Compare old password with hashed password 
+    // Compare old password with hashed password
     const isPasswordCorrect = await bcrypt.compare(oldPassword, user.password);
     if (!isPasswordCorrect) {
       return res.status(401).json({
-        success: false, message: "Old password is incorrect",
+        success: false,
+        message: "Old password is incorrect",
       });
     }
 
@@ -278,12 +289,19 @@ exports.changePassword = async (req, res) => {
     // send mail "password updated"
     try {
       const mailResponse = await mailSender(
-        user.email, passwordUpdate(user.email, `Password updated successfully for ${updatedUserDetails.firstName} ${updatedUserDetails.lastName}`)
+        user.email,
+        passwordUpdate(
+          user.email,
+          `Password updated successfully for ${updatedUserDetails.firstName} ${updatedUserDetails.lastName}`,
+        ),
       );
       console.log("Password update mail response:", mailResponse);
     } catch (emailError) {
-      // Password was already changed successfully 
-      console.error("Password changed but email could not be sent:", emailError);
+      // Password was already changed successfully
+      console.error(
+        "Password changed but email could not be sent:",
+        emailError,
+      );
     }
 
     // return response
@@ -296,7 +314,7 @@ exports.changePassword = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "Failed to Change password. Please try again",
-      error: error.message
+      error: error.message,
     });
   }
-}
+};

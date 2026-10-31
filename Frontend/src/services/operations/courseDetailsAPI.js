@@ -130,7 +130,7 @@ export const createSection = async (data, token) => {
         }
 
         toast.success("Course Section Created");
-        result = response?.data?.updatedCourse;
+        result = response?.data?.data;
     } catch (error) {
         console.log("CREATE SECTION API ERROR............", error);
         toast.error(error.message);

@@ -51,7 +51,7 @@ exports.createRating = async (req, res) => {
                     ratingAndReviews: ratingReview._id
                 }
             },
-            { new: true }
+            { returnDocument: 'after' }
         );
         console.log("updated Course Details -> ", updatedCourseDetails);
 

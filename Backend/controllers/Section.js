@@ -1,5 +1,6 @@
 const Section = require("../models/Section");
 const Course = require("../models/Course");
+const SubSection = require("../models/SubSection");
 
 exports.createSection = async (req, res) => {
     try {
@@ -19,7 +20,7 @@ exports.createSection = async (req, res) => {
                     courseContent: newSection._id,
                 }
             },
-            { new: true }
+            { returnDocument: 'after' }
         )
             .populate({
                 path: "courseContent",
@@ -32,7 +33,7 @@ exports.createSection = async (req, res) => {
         return res.status(200).json({
             success: true,
             message: "Section created successfully",
-            updatedCourse
+            data: updatedCourse
         })
     } catch (error) {
         console.log("Error at create section controller");
@@ -44,27 +45,110 @@ exports.createSection = async (req, res) => {
     }
 }
 
+// exports.updateSection = async (req, res) => {
+//     try {
+//         const { updatedSectionName, sectionId } = req.body;
+//         if (!updatedSectionName || !sectionId) {
+//             return res.status(400).json({
+//                 success: false,
+//                 message: "All fields required."
+//             })
+//         }
+
+//         const updatedSection = await Section.findByIdAndUpdate(
+//             sectionId,
+//             { sectionName: updatedSectionName },
+//             { new: true }
+//         )
+
+//         return res.status(200).json({
+//             success: true,
+//             message: "Section updated successfully",
+//             updatedSection
+//         })
+//     } catch (error) {
+//         console.log("Error at update section controller");
+//         return res.status(500).json({
+//             success: false,
+//             message: "Failed to update section. Please try again",
+//             error: error.message
+//         })
+//     }
+// }
+
+// exports.deleteSection = async (req, res) => {
+//     try {
+//         const { sectionId } = req.params;
+
+//         const course = await Course.findOne({ courseContent: sectionId });
+//         if (!course) {
+//             return res.status(404).json({
+//                 success: false,
+//                 message: "Course not found",
+//             });
+//         }
+
+//         await Section.findByIdAndDelete(sectionId);
+
+//         await Course.findByIdAndUpdate(
+//             course._id,
+//             {
+//                 $pull: {
+//                     courseContent: sectionId
+//                 }
+//             },
+//             { new: true }
+//         );
+
+//         return res.status(200).json({
+//             success: true,
+//             message: "Section deleted successfully",
+//         })
+//     } catch (error) {
+//         console.log("Error at delete section controller");
+//         return res.status(500).json({
+//             success: false,
+//             message: "Failed to delete section. Please try again",
+//             error: error.message
+//         })
+//     }
+// }
+
+
 exports.updateSection = async (req, res) => {
     try {
-        const { updatedSectionName, sectionId } = req.body;
-        if (!updatedSectionName || !sectionId) {
+        const {sectionName, sectionId, courseId} = req.body;
+        if (!sectionName || !sectionId || !courseId) {
             return res.status(400).json({
                 success: false,
-                message: "All fields required."
+                message: "sectionName, sectionId, courseId are required."
             })
         }
 
-        const updatedSection = await Section.findByIdAndUpdate(
-            sectionId,
-            { sectionName: updatedSectionName },
-            { new: true }
-        )
+        const section = await Section.findByIdAndUpdate(
+            sectionId, 
+            {sectionName}, 
+            {new: true}
+        );
+        if (!section) {
+            return res.status(400).json({
+                success: false,
+                message: "No Section found."
+            })
+        };
 
-        return res.status(200).json({
+        const course = await Course.findById(courseId).populate({
+                                                                    path: "courseContent",
+                                                                    populate: {
+                                                                        path: "subSection"
+                                                                    }
+                                                                }).exec();
+
+        res.status(200).json({
             success: true,
             message: "Section updated successfully",
-            updatedSection
-        })
+            data: course
+        });
     } catch (error) {
         console.log("Error at update section controller");
         return res.status(500).json({
@@ -73,35 +157,52 @@ exports.updateSection = async (req, res) => {
             error: error.message
         })
     }
-}
+};
+
 
 exports.deleteSection = async (req, res) => {
     try {
-        const { sectionId } = req.params;
-
-        const course = await Course.findOne({ courseContent: sectionId });
-        if (!course) {
-            return res.status(404).json({
+        const { sectionId, courseId } = req.body;
+        if (!sectionId || !courseId) {
+            return res.status(400).json({
                 success: false,
-                message: "Course not found",
+                message: "Section and course Id required",
             });
         }
 
-        await Section.findByIdAndDelete(sectionId);
+        const section = await Section.findById(sectionId);
+        if (!section) {
+            return res.status(404).json({
+                success: false,
+                message: "section not found",
+            });
+        }
 
         await Course.findByIdAndUpdate(
-            course._id,
+            courseId,
             {
                 $pull: {
                     courseContent: sectionId
                 }
             },
-            { new: true }
+            { returnDocument: 'after' }
         );
+
+        await SubSection.deleteMany({ _id: { $in: section.subSection } });
+
+        await Section.findByIdAndDelete(sectionId);
+
+        const updatedCourse = await Course.findById(courseId).populate({
+            path: "courseContent",
+            populate: {
+                path: "subSection"
+            }
+        }).exec();
 
         return res.status(200).json({
             success: true,
             message: "Section deleted successfully",
+            data: updatedCourse
         })
     } catch (error) {
         console.log("Error at delete section controller");
@@ -111,7 +212,8 @@ exports.deleteSection = async (req, res) => {
             error: error.message
         })
     }
-}
+};
+
 
 exports.getAllSection = async (req, res) => {
     try {
@@ -137,4 +239,4 @@ exports.getAllSection = async (req, res) => {
             message: "Failed to get all sections. Please try again",
         });
     }
-}
+};

@@ -30,7 +30,7 @@ exports.resetPasswordToken = async (req, res) => {
                 token: token,
                 resetPasswordExpires: Date.now() + 60 * 60 * 1000,
             },
-            { new: true }
+            { returnDocument: 'after' }
         );
 
         // To Do: change the front end url to env file and use process.env

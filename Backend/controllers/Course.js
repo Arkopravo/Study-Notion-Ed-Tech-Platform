@@ -67,7 +67,7 @@ exports.createCourse = async (req, res) => {
         await User.findByIdAndUpdate(
             { _id: instructorDetails._id },
             { $push: { courses: newCourse._id } },
-            { new: true }
+            { returnDocument: 'after' }
         );
 
         // Add the new course to the Categories
@@ -78,7 +78,7 @@ exports.createCourse = async (req, res) => {
                     course: newCourse._id,
                 },
             },
-            { new: true }
+            { returnDocument: 'after' }
         );
 
         return res.status(200).json({

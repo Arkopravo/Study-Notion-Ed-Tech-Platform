@@ -65,9 +65,9 @@ const NestedView = ({ handleChangeEditSectionName }) => {
                                         onClick={() => setConfirmationModal({
                                             text1: "Delete this Section?",
                                             text2: "All the lectures in this section will be deleted",
-                                            btn1Handler: handleDeleleSection(section._id),
+                                            btn1Handler: () => handleDeleleSection(section._id),
                                             btn1Text: "Delete",
-                                            btn2Handler: setConfirmationModal(null),
+                                            btn2Handler: () => setConfirmationModal(null),
                                             btn2Text: "Cancel",
                                         })}
                                     >

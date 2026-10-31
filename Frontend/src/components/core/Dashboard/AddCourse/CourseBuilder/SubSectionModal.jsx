@@ -10,17 +10,17 @@ import { setCourse } from '../../../../../slices/courseSlice';
 
 const SubSectionModal = ({ modalData, setModalData, add = false, view = false, edit = false }) => {
 
-    const {register, handleSubmit, setValue, getValues, formState: {errors}} = useForm();
+    const { register, handleSubmit, setValue, getValues, formState: { errors } } = useForm();
 
-    const {token} = useSelector((state) => state.auth);
-    const {course} = useSelector((state) => state.course);
+    const { token } = useSelector((state) => state.auth);
+    const { course } = useSelector((state) => state.course);
 
     const dispatch = useDispatch();
 
     const [loading, setLoading] = useState(false);
 
     useEffect(() => {
-        if(view || edit) {
+        if (view || edit) {
             setValue("lectureTitle", modalData.title);
             setValue("lectureDesc", modalData.description);
             setValue("lectureVideo", modalData.videoUrl);
@@ -29,38 +29,38 @@ const SubSectionModal = ({ modalData, setModalData, add = false, view = false, e
 
     const isFormUpdated = () => {
         const currentValues = getValues();
-        if(
+        if (
             currentValues.lectureTitle !== modalData.title ||
             currentValues.lectureDesc !== modalData.description ||
-            currentValues.lectureVideo !== modalData.videoUrl 
+            currentValues.lectureVideo !== modalData.videoUrl
         ) {
             return true;
-        } 
+        }
         return false;
     };
 
-    const handleEditSubSection = async() => {
+    const handleEditSubSection = async () => {
         const currentValues = getValues();
         const formData = new FormData();
         formData.append("sectionId", modalData.sectionId);
         formData.append("subSectionId", modalData._id);
 
-        if(currentValues.lectureTitle !== modalData.title) {
+        if (currentValues.lectureTitle !== modalData.title) {
             formData.append("title", currentValues.lectureTitle);
         }
-        if(currentValues.lectureDesc !== modalData.description) {
+        if (currentValues.lectureDesc !== modalData.description) {
             formData.append("description", currentValues.lectureDesc);
         }
-        if(currentValues.lectureVideo !== modalData.videoUrl) {
+        if (currentValues.lectureVideo !== modalData.videoUrl) {
             formData.append("video", currentValues.lectureVideo);
         }
 
         setLoading(true);
 
         const result = await updateSubSection(formData, token);
-        if(result) {
+        if (result) {
             const updatedCourseContent = course.courseContent.map((section) => section._id === modalData.sectionId ? result : section);
-            const updatedCourse = {...course, courseContent: updatedCourseContent};
+            const updatedCourse = { ...course, courseContent: updatedCourseContent };
             dispatch(setCourse(updatedCourse));
         }
 
@@ -68,11 +68,11 @@ const SubSectionModal = ({ modalData, setModalData, add = false, view = false, e
         setLoading(false);
     };
 
-    const onSubmit = async(data) => {
-        if(view) return;
+    const onSubmit = async (data) => {
+        if (view) return;
 
-        if(edit) {
-            if(!isFormUpdated()) {
+        if (edit) {
+            if (!isFormUpdated()) {
                 toast.error("No changes made to form");
             } else {
                 handleEditSubSection();
@@ -89,10 +89,10 @@ const SubSectionModal = ({ modalData, setModalData, add = false, view = false, e
         setLoading(true);
 
         const result = await createSubSection(formData, token);
-        if(result) {
+        if (result) {
             // update course structure
             const updatedCourseContent = course.courseContent.map((section) => section._id === modalData ? result : section);
-            const updatedCourse = {...course, courseContent: updatedCourseContent};
+            const updatedCourse = { ...course, courseContent: updatedCourseContent };
             dispatch(setCourse(updatedCourse));
         }
 
@@ -106,7 +106,7 @@ const SubSectionModal = ({ modalData, setModalData, add = false, view = false, e
                 {/* Modal Header */}
                 <div className='flex items-center justify-between rounded-t-lg bg-richblack-700
                  p-5'>
-                    <p className='text-xl font-semibold text-richblack-5'> { view && "Viewing" } {add && "Adding"} {edit && "Editing"} Lecture </p>
+                    <p className='text-xl font-semibold text-richblack-5'> {view && "Viewing"} {add && "Adding"} {edit && "Editing"} Lecture </p>
                     <button onClick={() => (!loading ? setModalData(null) : {})}>
                         <RxCross2 className='text-2xl text-richblack-5' />
                     </button>
@@ -135,10 +135,10 @@ const SubSectionModal = ({ modalData, setModalData, add = false, view = false, e
                             disabled={view || loading}
                             id="lectureTitle"
                             placeholder='Enter Lecture Title here'
-                            {...register("lectureTitle", {required: true})}
+                            {...register("lectureTitle", { required: true })}
                             className='form-style w-full'
                         />
-                        { 
+                        {
                             errors.lectureTitle && (
                                 <span className='ml-2 text-xs tracking-wide text-pink-200'>Lecture Title is required</span>
                             )
@@ -154,7 +154,7 @@ const SubSectionModal = ({ modalData, setModalData, add = false, view = false, e
                             disabled={view || loading}
                             id="lectureDesc"
                             placeholder='Enter Lecture Description here'
-                            {...register("lectureDesc", {required: true})}
+                            {...register("lectureDesc", { required: true })}
                             className='form-style resize-x-none min-h-32.5 w-full'
                         />
                         {
