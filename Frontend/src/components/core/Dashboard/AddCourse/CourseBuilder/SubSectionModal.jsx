@@ -84,7 +84,7 @@ const SubSectionModal = ({ modalData, setModalData, add = false, view = false, e
         formData.append("sectionId", modalData);
         formData.append("title", data.lectureTitle);
         formData.append("description", data.lectureDesc);
-        formData.append("video", data.videoUrl);
+        formData.append("video", data.lectureVideo);
 
         setLoading(true);
 
@@ -138,7 +138,7 @@ const SubSectionModal = ({ modalData, setModalData, add = false, view = false, e
                             {...register("lectureTitle", {required: true})}
                             className='form-style w-full'
                         />
-                        {
+                        { 
                             errors.lectureTitle && (
                                 <span className='ml-2 text-xs tracking-wide text-pink-200'>Lecture Title is required</span>
                             )

@@ -5,9 +5,10 @@ const { uploadImageToCloudinary } = require("../utils/imageUploader");
 
 exports.createSubSection = async (req, res) => {
     try {
-        const { sectionId, title, description, timeDuration } = req.body;
-        const video = req.files.videoFile;
-        if (!sectionId || !title || !description || !timeDuration || !video) {
+        const { sectionId, title, description } = req.body;
+        // const video = req.files.videoFile;
+        const video = req.files.video;
+        if (!sectionId || !title || !description || !video) {
             return res.status(400).json({
                 success: false,
                 message: "All fields required",
@@ -21,7 +22,7 @@ exports.createSubSection = async (req, res) => {
 
         const subSectionDetails = await Subsection.create({
             title: title,
-            timeDuration: timeDuration,
+            timeDuration: `${uploadDetails.duration}`,
             description: description,
             videoUrl: uploadDetails.secure_url,
         });
