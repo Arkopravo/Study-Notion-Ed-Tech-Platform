@@ -90,7 +90,7 @@ const NestedView = ({ handleChangeEditSectionName }) => {
                                             <div className='flex items-center gap-x-3 py-2'>
                                                 <RxDropdownMenu className='text-2xl text-richblack-50'/>
                                                 <p className='font-semibold text-richblack-50'>{data.title}</p>
-                                            </div>
+                                            </div>  
 
                                             <div
                                                 onClick={(e) => e.stopPropagation()} 
@@ -148,7 +148,7 @@ const NestedView = ({ handleChangeEditSectionName }) => {
                 confirmationModal ? (<ConfirmationModal modalData={confirmationModal} />) : (<></>)
             }
         </div>
-    )
+    ) 
 }
 
 export default NestedView;

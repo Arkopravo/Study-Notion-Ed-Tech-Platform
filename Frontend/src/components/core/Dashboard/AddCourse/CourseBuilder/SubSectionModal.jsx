@@ -1,10 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form';
 import { RxCross2 } from 'react-icons/rx';
 import Upload from "../Upload";
 import IconBtn from '../../../../common/IconBtn';
 import toast from 'react-hot-toast';
-import { updateSubSection } from '../../../../../services/operations/courseDetailsAPI';
+import { createSubSection, updateSubSection } from '../../../../../services/operations/courseDetailsAPI';
 import { useDispatch, useSelector } from 'react-redux';
 import { setCourse } from '../../../../../slices/courseSlice';
 
@@ -18,6 +18,14 @@ const SubSectionModal = ({ modalData, setModalData, add = false, view = false, e
     const dispatch = useDispatch();
 
     const [loading, setLoading] = useState(false);
+
+    useEffect(() => {
+        if(view || edit) {
+            setValue("lectureTitle", modalData.title);
+            setValue("lectureDesc", modalData.description);
+            setValue("lectureVideo", modalData.videoUrl);
+        }
+    }, []);
 
     const isFormUpdated = () => {
         const currentValues = getValues();
@@ -71,6 +79,25 @@ const SubSectionModal = ({ modalData, setModalData, add = false, view = false, e
             }
             return;
         }
+
+        const formData = new FormData();
+        formData.append("sectionId", modalData);
+        formData.append("title", data.lectureTitle);
+        formData.append("description", data.lectureDesc);
+        formData.append("video", data.videoUrl);
+
+        setLoading(true);
+
+        const result = await createSubSection(formData, token);
+        if(result) {
+            // update course structure
+            const updatedCourseContent = course.courseContent.map((section) => section._id === modalData ? result : section);
+            const updatedCourse = {...course, courseContent: updatedCourseContent};
+            dispatch(setCourse(updatedCourse));
+        }
+
+        setModalData(null);
+        setLoading(false);
     };
 
     return (
