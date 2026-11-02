@@ -65,10 +65,12 @@ const Navbar = () => {
                         {NavbarLinks.map((link, index) => (
                             <li key={index}>
                                 {
-
                                     link.title === "Catalog" ? (
                                         <div
-                                            className={`group relative flex cursor-pointer items-center gap-1 ${matchRoute("/catalog/:catalogName") ? "text-yellow-25" : "text-richblack-25"}`}
+                                            className={`group relative flex cursor-pointer items-center gap-1 ${matchRoute("/catalog/:catalogName")
+                                                ? "text-yellow-25"
+                                                : "text-richblack-25"
+                                                }`}
                                         >
                                             <p>{link.title}</p>
                                             <BsChevronDown />
@@ -76,7 +78,8 @@ const Navbar = () => {
                                             {/* Catalog Dropdown */}
                                             <div
                                                 className="
-                                                    invisible pointer-events-none                                               absolute left-1/2 top-full z-1000
+                                                    invisible pointer-events-none
+                                                    absolute left-1/2 top-full z-[1000]
                                                     w-52 -translate-x-1/2
                                                     flex-col rounded-lg
                                                     bg-richblack-5 p-3
@@ -86,10 +89,17 @@ const Navbar = () => {
                                                     group-hover:visible
                                                     group-hover:pointer-events-auto
                                                     group-hover:opacity-100
-                                                    lg:w-64"
+                                                    lg:w-64
+                                                "
                                             >
                                                 {/* Dropdown Arrow */}
-                                                <div className="absolute -top-2 left-1/2 h-4 w-4 -translate-x-1/2 rotate-45 bg-richblack-5" />
+                                                <div
+                                                    className="
+                                                        absolute -top-2 left-1/2
+                                                        h-4 w-4 -translate-x-1/2
+                                                        rotate-45 bg-richblack-5
+                                                    "
+                                                />
 
                                                 {loading ? (
                                                     <p className="py-3 text-center">
@@ -142,6 +152,7 @@ const Navbar = () => {
                                             </p>
                                         </Link>
                                     )
+
                                 }
                             </li>
                         ))}
