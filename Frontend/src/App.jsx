@@ -24,6 +24,7 @@ import Cart from './components/core/Dashboard/Cart';
 import AddCourse from './components/core/Dashboard/AddCourse';
 import Settings from './components/core/Dashboard/Settings';
 import EditCourse from './components/core/Dashboard/EditCourse';
+import Catalog from './pages/Catalog';
 
 
 
@@ -47,6 +48,7 @@ const App = () => {
         <Route path='/' element={<Home />} />
         <Route path='/about' element={<About />} />
         <Route path='/contact' element={<ContactUs />} />
+        <Route path='/catalog/:catalogName' element={<Catalog />} />
 
         {/* Open Route - for Only Non Logged in User */}
         <Route path='login' element={

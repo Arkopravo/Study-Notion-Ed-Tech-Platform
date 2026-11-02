@@ -9,7 +9,7 @@ import { AiOutlineMenu } from "react-icons/ai";
 import ProfileDropdown from "../core/Auth/ProfileDropdown";
 import { useEffect, useState } from "react";
 import { categories } from "../../services/apis";
-import { apiConnector } from "../../services/apiconnector";
+import { apiConnector } from "../../services/apiConnector";
 
 
 const Navbar = () => {
@@ -31,8 +31,7 @@ const Navbar = () => {
             setLoading(true);
             try {
                 const result = await apiConnector("GET", categories.CATEGORIES_API);
-                console.log("Catalog result -> ", result);
-                // setSubLinks(result?.data?.data);    
+                console.log("Catalog result -> ", result); 
 
                 const categoryData = result?.data?.data;
                 console.log("categoryData -> ", categoryData);
@@ -79,7 +78,7 @@ const Navbar = () => {
                                             <div
                                                 className="
                                                     invisible pointer-events-none
-                                                    absolute left-1/2 top-full z-[1000]
+                                                    absolute left-1/2 top-full z-1000
                                                     w-52 -translate-x-1/2
                                                     flex-col rounded-lg
                                                     bg-richblack-5 p-3
