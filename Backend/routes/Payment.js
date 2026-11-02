@@ -2,7 +2,7 @@
 const express = require("express");
 const router = express.Router();
 
-const {capturePayment, verifyPayment, sendPaymentSuccessEmail} = require("../controllers/payments");
+const {capturePayment, verifyPayment, sendPaymentSuccessEmail} = require("../controllers/Payments");
 const { auth, isStudent } = require("../middlewares/auth");
 
 router.post("/capturePayment", auth, isStudent, capturePayment);
