@@ -3,6 +3,8 @@ const Category = require("../models/Category");
 const User = require("../models/User");
 const SubSection = require("../models/SubSection");
 const { uploadImageToCloudinary } = require("../utils/imageUploader");
+const CourseProgress = require("../models/CourseProgress");
+const {convertSecondsToDuration} = require('../utils/secToDuration');
 
 
 exports.createCourse = async (req, res) => {
@@ -290,7 +292,7 @@ exports.getFullCourseDetails = async (req, res) => {
       userId: userId,
     });
 
-    console.log("courseProgressCount : ", courseProgressCount)
+    console.log("courseProgressCount : ", courseProgressCount);
 
     if (!courseDetails) {
       return res.status(400).json({

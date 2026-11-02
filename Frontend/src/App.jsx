@@ -23,6 +23,7 @@ import EnrolledCourses from "./components/core/Dashboard/EnrolledCourses";
 import Cart from './components/core/Dashboard/Cart';
 import AddCourse from './components/core/Dashboard/AddCourse';
 import Settings from './components/core/Dashboard/Settings';
+import EditCourse from './components/core/Dashboard/EditCourse';
 
 
 
@@ -78,6 +79,7 @@ const App = () => {
                 <Route path='dashboard/instructor' element={<Instructor/>} />
                 <Route path="dashboard/my-courses" element={<MyCourses />} />
                 <Route path="dashboard/add-courses" element={<AddCourse />} />
+                <Route path="/dashboard/edit-course/:courseId" element={<EditCourse />} />
               </>
             )
           }

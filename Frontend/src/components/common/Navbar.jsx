@@ -12,15 +12,6 @@ import { categories } from "../../services/apis";
 import { apiConnector } from "../../services/apiconnector";
 
 
-
-// const subLinks = [
-//     { title: "Python", link: "/catalog/python", },
-//     { title: "javascript", link: "/catalog/javascript", },
-//     { title: "web development", link: "/catalog/web-development", },
-//     { title: "Android Development", link: "/catalog/Android Development", },
-// ];
-
-
 const Navbar = () => {
 
     const location = useLocation();
@@ -32,49 +23,32 @@ const Navbar = () => {
     const { user } = useSelector((state) => state.profile);
     const { totalItems } = useSelector((state) => state.cart);
 
-    // const [loading, setLoading] = useState(false)
-
+    const [loading, setLoading] = useState(false);
 
     const [subLinks, setSubLinks] = useState([]);
-    
     useEffect(() => {
-        const fetchSublinks = async() => {
+        (async () => {
+            setLoading(true);
             try {
                 const result = await apiConnector("GET", categories.CATEGORIES_API);
-                console.log("get categories result -> ", result);
-                setSubLinks(result?.data?.data);
-            } catch(error) {
-                console.log("Error at navbar calling for sublinks", error);
+                console.log("Catalog result -> ", result);
+                // setSubLinks(result?.data?.data);    
+
+                const categoryData = result?.data?.data;
+                console.log("categoryData -> ", categoryData);
+
+                if (categoryData) {
+                    setSubLinks(categoryData)
+                    console.log("Sub Links set successfully:", categoryData)
+                }
+                // console.log("Sub Links -> ", subLinks);
+            } catch (error) {
+                console.log("Could not fetch Catalog in navbar.", error);
             }
-        }
-        fetchSublinks();
+            setLoading(false);
+        })();
     }, []);
-    console.log("Sublinks -> ", subLinks);
-    
-
-    // const [subLinks, setSubLinks] = useState([]);
-    // useEffect(() => {
-    //     (async () => {
-    //         setLoading(true);
-    //         try {
-    //             const result = await apiConnector("GET", categories.CATEGORIES_API);
-    //             console.log("Catalog result -> ", result);
-    //             // setSubLinks(result?.data?.data);    
-
-    //             const categoryData = result?.data?.data;
-
-    //             if (categoryData) {
-    //                 setSubLinks(categoryData)
-    //                 console.log("Sub Links set successfully:", categoryData)
-    //             }
-    //             // console.log("Sub Links -> ", subLinks);
-    //         } catch (error) {
-    //             console.log("Could not fetch Catalog in navbar.", error);
-    //         }
-    //         setLoading(false);
-    //     })();
-    // }, []);
-    // console.log("Sub Links -> ", subLinks);
+    console.log("Sub Links -> ", subLinks);
 
     return (
         <div className={`flex h-14 items-center justify-center border-b border-b-richblack-700 transition-all duration-200 ${location.pathname !== "/" ? "bg-richblack-800" : ""}`}>
@@ -91,57 +65,81 @@ const Navbar = () => {
                         {NavbarLinks.map((link, index) => (
                             <li key={index}>
                                 {
+
                                     link.title === "Catalog" ? (
-                                        <div>
-                                            <div className={`group relative flex cursor-pointer items-center gap-1 ${matchRoute("/catalog/:catalogName") ? "text-yellow-25" : "text-richblack-25"}`}>
-                                                <p>{link.title}</p>
-                                                <BsChevronDown />
+                                        <div
+                                            className={`group relative flex cursor-pointer items-center gap-1 ${matchRoute("/catalog/:catalogName") ? "text-yellow-25" : "text-richblack-25"}`}
+                                        >
+                                            <p>{link.title}</p>
+                                            <BsChevronDown />
 
-                                                <div className="invisible absolute left-[50%] top-[50%] z-1000 flex w-50 translate-x-[-50%] translate-y-[3em] flex-col rounded-lg bg-richblack-5 p-4 text-richblack-900 opacity-0 transition-all duration-150 group-hover:visible group-hover:translate-y-[1.65em] group-hover:opacity-100 lg:w-75">
-                                                    <div className="absolute left-[50%] top-0 -z-10 h-6 w-6 translate-x-[80%] translate-y-[-40%] rotate-45 select-none rounded bg-richblack-5"></div>
-                                                    {/* {
-                                                        loading ? (
-                                                            <p className="text-center">Loading...</p>
-                                                        ) : subLinks.length ? (
-                                                            <div>
-                                                                {
-                                                                    subLinks?.filter((sublink) => sublink?.courses?.length > 0)?.map((sublink, i) => (
-                                                                        <Link to={"/"} key={i} className="rounded-lg bg-transparent py-4 pl-4 hover:bg-richblack-50">
-                                                                            <p>{sublink.name}</p>
-                                                                        </Link>
-                                                                    ))
+                                            {/* Catalog Dropdown */}
+                                            <div
+                                                className="
+                                                    invisible pointer-events-none                                               absolute left-1/2 top-full z-1000
+                                                    w-52 -translate-x-1/2
+                                                    flex-col rounded-lg
+                                                    bg-richblack-5 p-3
+                                                    text-richblack-900 shadow-lg
+                                                    opacity-0
+                                                    transition-opacity duration-200 ease-in-out
+                                                    group-hover:visible
+                                                    group-hover:pointer-events-auto
+                                                    group-hover:opacity-100
+                                                    lg:w-64"
+                                            >
+                                                {/* Dropdown Arrow */}
+                                                <div className="absolute -top-2 left-1/2 h-4 w-4 -translate-x-1/2 rotate-45 bg-richblack-5" />
 
-                                                                    // subLinks.map((subLink, i) => (
-                                                                    //     <Link to={subLink.link} className="block rounded-lg bg-transparent py-4 pl-4 hover:bg-richblack-50" key={i}>
-                                                                    //         <p>{subLink.title}</p>
-                                                                    //     </Link>
-                                                                    // ))
-                                                                }
-                                                            </div>
-                                                        ) : (
-                                                            <div>
-                                                                <p className="text-center">No Courses Found</p>
-                                                            </div>
-                                                        )
-                                                    } */}
-
-                                                    {
-                                                        subLinks.length ? (
-                                                            subLinks.map((subLink, index) => (
-                                                                // To Do: fix the links
-                                                                <Link to={`${subLink.link}`} key={index}>
-                                                                    {subLink.name}
+                                                {loading ? (
+                                                    <p className="py-3 text-center">
+                                                        Loading...
+                                                    </p>
+                                                ) : subLinks.filter(
+                                                    (sublink) => sublink?.course?.length > 0
+                                                ).length > 0 ? (
+                                                    <div className="relative z-10 flex flex-col gap-1">
+                                                        {subLinks
+                                                            .filter(
+                                                                (sublink) => sublink?.course?.length > 0
+                                                            )
+                                                            .map((sublink) => (
+                                                                <Link
+                                                                    to={`/catalog/${sublink.name
+                                                                        .split(" ")
+                                                                        .join("-")
+                                                                        .toLowerCase()}`}
+                                                                    key={sublink._id}
+                                                                    className="
+                                                                        block rounded-md
+                                                                        px-4 py-3
+                                                                        text-richblack-900
+                                                                        transition-colors duration-200
+                                                                        hover:bg-richblack-50
+                                                                        hover:text-yellow-700
+                                                                    "
+                                                                >
+                                                                    {sublink.name}
                                                                 </Link>
-                                                            ))
-
-                                                        ) : (<div></div>)
-                                                    }
-                                                </div>
+                                                            ))}
+                                                    </div>
+                                                ) : (
+                                                    <p className="py-3 text-center">
+                                                        No Courses Found
+                                                    </p>
+                                                )}
                                             </div>
                                         </div>
                                     ) : (
                                         <Link to={link?.path}>
-                                            <p className={`${matchRoute(link?.path) ? "text-yellow-25" : "text-richblack-25"}`}>{link.title}</p>
+                                            <p
+                                                className={`${matchRoute(link?.path)
+                                                    ? "text-yellow-25"
+                                                    : "text-richblack-25"
+                                                    }`}
+                                            >
+                                                {link.title}
+                                            </p>
                                         </Link>
                                     )
                                 }
@@ -151,7 +149,7 @@ const Navbar = () => {
                 </nav>
 
                 {/* Login/signup/dashboard */}
-                <div className="hidden items-center gap-x-4 md:flex"> 
+                <div className="hidden items-center gap-x-4 md:flex">
                     {
                         user && user?.accountType !== ACCOUNT_TYPE.INSTRUCTOR && (
                             <Link to="/dashboard/cart" className="relative">
@@ -196,7 +194,7 @@ const Navbar = () => {
                 </button>
 
             </div>
-        </div>
+        </div >
     )
 }
 
