@@ -25,6 +25,7 @@ import AddCourse from './components/core/Dashboard/AddCourse';
 import Settings from './components/core/Dashboard/Settings';
 import EditCourse from './components/core/Dashboard/EditCourse';
 import Catalog from './pages/Catalog';
+import CourseDetails from './pages/CourseDetails';
 
 
 
@@ -49,6 +50,7 @@ const App = () => {
         <Route path='/about' element={<About />} />
         <Route path='/contact' element={<ContactUs />} />
         <Route path='/catalog/:catalogName' element={<Catalog />} />
+        <Route path='/courses/:courseId' element={<CourseDetails />} />
 
         {/* Open Route - for Only Non Logged in User */}
         <Route path='login' element={
