@@ -30,7 +30,7 @@ export const fetchCourseDetails = async (courseId) => {
     let result = null;
 
     try {
-        const response = await apiConnector("GET", COURSE_DETAILS_API, { courseId });
+        const response = await apiConnector("POST", COURSE_DETAILS_API, { courseId });
         console.log("COURSE_DETAILS_API API RESPONSE............", response);
 
         if (!response.data.success) {
@@ -39,7 +39,7 @@ export const fetchCourseDetails = async (courseId) => {
 
         result = response.data;
     } catch (error) {
-        console.log("GET_ALL_COURSE_API ERROR............", error);
+        console.log("fetchCourseDetails_API ERROR............", error);
         toast.error(error.message);
     }
     toast.dismiss(toastId);

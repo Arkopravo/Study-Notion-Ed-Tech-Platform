@@ -2,7 +2,7 @@ import toast from "react-hot-toast";
 import { profileEndpoints } from "../apis";
 import { setLoading, setUser } from "../../slices/profileSlice";
 import { logout } from "./authAPI";
-import { apiConnector } from "../apiConnector";
+import { apiConnector } from "../apiconnector";
 
 const {
     GET_USER_DETAILS_API,

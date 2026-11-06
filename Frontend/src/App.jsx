@@ -30,6 +30,7 @@ import CourseDetails from './pages/CourseDetails';
 
 
 
+
 const App = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();  
