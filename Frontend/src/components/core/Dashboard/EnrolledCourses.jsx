@@ -2,19 +2,23 @@ import { useEffect, useState } from "react";
 import { useSelector } from "react-redux"
 import { useNavigate } from "react-router-dom";
 import { getUserEnrolledCourses } from "../../../services/operations/profileAPI";
-import ProgressBar from "@ramonak/react-progress-bar";
+// import ProgressBar from "@ramonak/react-progress-bar";
+import ProgressBarModule from "@ramonak/react-progress-bar";
+const ProgressBar = ProgressBarModule.default;
+
 
 const EnrolledCourses = () => {
 
   const { token } = useSelector((state) => state.auth);
   const navigate = useNavigate();
 
-  const [enrolledCourses, setEnrolledCourses] = useState([]);
+  const [enrolledCourses, setEnrolledCourses] = useState(null);
 
   useEffect(() => {
     ; (async () => {
       try {
         const res = await getUserEnrolledCourses(token); // Getting all the published and the drafted courses
+        // console.log("Response from getUserEnrolledCourses -> ", res);
 
         // Filtering the published course out
         const filterPublishCourse = res.filter((ele) => ele.status !== "Draft");
@@ -22,7 +26,6 @@ const EnrolledCourses = () => {
         //   "Viewing all the couse that is Published",
         //   filterPublishCourse
         // )
-
         setEnrolledCourses(filterPublishCourse)
       } catch (error) {
         console.log("Could not fetch enrolled courses.", error);
@@ -30,6 +33,7 @@ const EnrolledCourses = () => {
     })()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
 
   return (
     <div>
@@ -75,7 +79,7 @@ const EnrolledCourses = () => {
                       <p className="font-semibold">{course.courseName}</p>
                       <p className="text-xs text-richblack-300">
                         {
-                          course.courseDescription.length > 50 ? `${course.courseDescription.slice(0, 50)}...` : course.courseDescription
+                          course.courseDescription?.length > 50 ? `${course.courseDescription.slice(0, 50)}...` : course.courseDescription
                         }
                       </p>
                     </div>
@@ -84,6 +88,7 @@ const EnrolledCourses = () => {
                   <div className="w-1/4 px-2 py-3">{course?.totalDuration}</div>
                   <div>
                     <p>Progress: {course.progressPercentage || 0}%</p>
+
                     <ProgressBar
                       completed={course.progressPercentage || 0}
                       height="8px"

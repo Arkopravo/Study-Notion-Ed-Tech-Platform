@@ -9,7 +9,7 @@ import { HiClock } from "react-icons/hi";
 import { FaCheck } from "react-icons/fa";
 import { FiEdit2 } from "react-icons/fi";
 import { RiDeleteBin6Line } from "react-icons/ri";
-import ConfirmationModal from "../../../common/ConfirmationModal";
+import ConfirmationModal from '../../../common/confirmationModal';
 import { deleteCourse, fetchInstructorCourses } from "../../../../services/operations/courseDetailsAPI";
 
 const CoursesTable = ({ courses, setCourses }) => {
