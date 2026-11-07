@@ -1,9 +1,9 @@
-import React from 'react'
 
-const CourseAccordionBar = () => {
-  return (
-    <div>CourseAccordionBar</div>
-  )
+
+const CourseAccordionBar = ({ course, isActive, handleActive }) => {
+    return (
+        <div>CourseAccordionBar</div>
+    )
 }
 
 export default CourseAccordionBar

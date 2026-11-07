@@ -76,7 +76,7 @@ const CourseDetails = () => {
         return <Error />;
     }
 
-    const { _id: course_id, thumbnail, courseName, courseDescription, price, whatYouWillLearn, courseContent, ratingAndReviews, instructor, studentsEnrolled, createdAt } = response.data.courseDetails;
+    const { thumbnail, courseName, courseDescription, price, whatYouWillLearn, courseContent, ratingAndReviews, instructor, studentsEnrolled, createdAt } = response.data.courseDetails;
 
     // const [avgReviewCount, setAvgReviewCount] = useState(0);
     // useEffect(() => {
