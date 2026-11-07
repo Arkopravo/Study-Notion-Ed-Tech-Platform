@@ -26,7 +26,7 @@ function loadScript(src) {
 
 
 // But the Course
-export async function buyCourse(token, courses, user_details, navigate, dispatch) {
+export async function BuyCourse(token, courses, user_details, navigate, dispatch) {
     const toastId = toast.loading("Loading...");
 
     try {

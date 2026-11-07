@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, useParams } from "react-router-dom";
-import { fetchCourseDetails } from "../services/operations/courseDetailsAPI";
 import GetAvgRating from "../utils/avgRating";
 import RatingStars from "../components/common/RatingStars";
 import { BiInfoCircle } from "react-icons/bi";
@@ -9,6 +8,13 @@ import { formatDate } from "../services/formatDate";
 import { HiOutlineGlobeAlt } from "react-icons/hi";
 import CourseDetailsCard from "../components/core/Course/CourseDetailsCard";
 import ReactMarkdown from "react-markdown";
+import { fetchCourseDetails } from "../services/operations/courseDetailsAPI";
+import CourseAccordionBar from "../components/core/Course/CourseAccordionBar";
+import Footer from "../components/common/Footer";
+import ConfirmationModal from "../components/common/ConfirmationModal";
+import Error from "./Error";
+import { BuyCourse } from "../services/operations/studentFeaturesAPI";
+
 
 
 
@@ -24,6 +30,11 @@ const CourseDetails = () => {
     const [response, setResponse] = useState(null);
     const [confirmationModal, setConfirmationModal] = useState(null);
 
+    const [isActive, setIsActive] = useState(Array(0));
+    const handleIsActive = (id) => {
+        setIsActive(!isActive.includes(id) ? isActive.concat([id]) : isActive.filter((e) => e !== id));
+    }
+
     useEffect(() => {
         ; (async () => {
             try {
@@ -38,20 +49,6 @@ const CourseDetails = () => {
 
     console.log("Response outside useeffect -> ", response);
 
-    if (!response) {
-        return <div className="spinner"></div>;
-    }
-
-    const { _id: course_id, thumbnail, courseName, courseDescription, price, whatYouWillLearn, courseContent, ratingAndReviews, instructor, studentsEnrolled, createdAt } = response.data;
-
-    // const [avgReviewCount, setAvgReviewCount] = useState(0);
-    // useEffect(() => {
-    //     const count = GetAvgRating(ratingAndReviews);
-    //     setAvgReviewCount(count);
-    // }, [response]);
-
-    const avgReviewCount = GetAvgRating(ratingAndReviews);
-
 
     // const [totalNoOfLectures, setTotalNoOfLectures] = useState(0);
     // useEffect(() => {
@@ -62,41 +59,69 @@ const CourseDetails = () => {
     //     setTotalNoOfLectures(lectures);
     // }, [response]);
 
-    let lectures = 0;
-    const totalNoOfLectures = response?.data?.courseContent?.reduce(
-        (acc, sec) => acc + (sec.subSection?.length || 0),
-        0
+    const totalNoOfLectures = response?.data?.courseDetails?.courseContent?.reduce(
+        (acc, sec) => acc + (sec.subSection?.length || 0), 0
     ) || 0;
 
 
+    if (loading || !response) {
+        return (
+            <div className="grid min-h-[calc(100vh-3.5rem)] place-items-center">
+                <div className="spinner"></div>
+            </div>
+        )
+    };
 
+    if (!response.success) {
+        return <Error />;
+    }
 
+    const { _id: course_id, thumbnail, courseName, courseDescription, price, whatYouWillLearn, courseContent, ratingAndReviews, instructor, studentsEnrolled, createdAt } = response.data.courseDetails;
 
+    // const [avgReviewCount, setAvgReviewCount] = useState(0);
+    // useEffect(() => {
+    //     const count = GetAvgRating(ratingAndReviews);
+    //     setAvgReviewCount(count);
+    // }, [response]);
+
+    const avgReviewCount = GetAvgRating(ratingAndReviews);
 
     const handleBuyCourse = () => {
+        if (token) {
+            BuyCourse(token, [courseId], user, navigate, dispatch);
+            return;
+        }
 
+        setConfirmationModal({
+            text1: "You are not logged in!",
+            text2: "Please login to Purchase Course.",
+            btn1Text: "Login",
+            btn2Text: "Cancel",
+            btn1Handler: () => navigate("/login"),
+            btn2Handler: () => setConfirmationModal(null),
+        })
     };
 
     return (
         <>
             <div className="relative w-full bg-richblack-800">
                 {/* Hero Section */}
-                <div className="">
-                    <div className="">
-                        <div className="">
-                            <div className=""></div>
-                            <img src={thumbnail} alt="course thumbnail" className="" />
+                <div className="mx-auto box-content px-4 lg:w-315 2xl:relative">
+                    <div className="mx-auto grid min-h-112.5 max-w-maxContentTab justify-items-center py-8 lg:mx-0 lg:justify-items-start lg:py-0 xl:max-w-202.5">
+                        <div className="relative block max-h-120 lg:hidden">
+                            <div className="absolute bottom-0 left-0 h-full w-full shadow-[#161D29_0px_-64px_36px_-28px_inset]"></div>
+                            <img src={thumbnail} alt="course thumbnail" className="aspect-auto w-full" />
                         </div>
 
-                        <div className="">
+                        <div className="z-30 my-5 flex flex-col justify-center gap-4 py-5 text-lg text-richblack-5">
                             <div>
-                                <p className="">{courseName}</p>
+                                <p className="text-4xl font-bold text-richblack-5 sm:text-[42px]">{courseName}</p>
                             </div>
 
-                            <p className="">{courseDescription}</p>
+                            <p className="text-richblack-200">{courseDescription}</p>
 
-                            <div className="">
-                                <span className="">{avgReviewCount}</span>
+                            <div className="text-md flex flex-wrap items-center gap-2">
+                                <span className="text-yellow-25">{avgReviewCount}</span>
                                 <RatingStars Review_Count={avgReviewCount} Star_Size={24} />
                                 <span>{`(${ratingAndReviews.length} reviews)`}</span>
                                 <span>{`${studentsEnrolled.length} students enrolled`}</span>
@@ -106,55 +131,92 @@ const CourseDetails = () => {
                                 <p>Created By {`${instructor.firstName} ${instructor.lastName}`}</p>
                             </div>
 
-                            <div>
-                                <p className="">
+                            <div className="flex flex-wrap gap-5 text-lg">
+                                <p className="flex items-center gap-2">
                                     {" "} <BiInfoCircle /> Created at {formatDate(createdAt)}
                                 </p>
-                                <p className="">
+                                <p className="flex items-center gap-2">
                                     {" "} <HiOutlineGlobeAlt /> English
                                 </p>
                             </div>
                         </div>
 
-                        <div className="">
-                            <p className="">Rs. {price}</p>
+                        <div className="flex w-full flex-col gap-4 border-y border-y-richblack-500 py-4 lg:hidden">
+                            <p className="space-x-3 pb-4 text-3xl font-semibold text-richblack-5">Rs. {price}</p>
                             <button className="yellowButton" onClick={handleBuyCourse}>Buy Now</button>
                             <button className="blackButton">Add to Cart</button>
                         </div>
                     </div>
 
                     {/* Courses Card */}
-                    <div className="">
+                    <div className="right-4 top-15 mx-auto hidden min-h-150 w-1/3 max-w-102.5 translate-y-24 md:translate-y-0 lg:absolute  lg:block">
                         <CourseDetailsCard course={response.data} setConfirmationModal={setConfirmationModal} handleBuyCourse={handleBuyCourse} />
                     </div>
                 </div>
             </div>
 
-            <div className="">
-                <div className="">
+            <div className="mx-auto box-content px-4 text-start text-richblack-5 lg:w-315">
+                <div className="mx-auto max-w-maxContentTab lg:mx-0 xl:max-w-202.5">
                     {/* What you will learn section */}
-                    <div className="">
-                        <p className="">What You'll Learn</p>
-                        <div className="">
+                    <div className="my-8 border border-richblack-600 p-8">
+                        <p className="text-3xl font-semibold">What You'll Learn</p>
+                        <div className="mt-5">
                             <ReactMarkdown>{whatYouWillLearn}</ReactMarkdown>
                         </div>
                     </div>
 
                     {/* Course Content Section */}
-                    <div className="">
-                        <div className="">
-                            <p className="">Course Content</p>
-                            <div className="">
-                                <div className="">
+                    <div className="max-w-207.5">
+                        <div className="flex flex-col gap-3">
+                            <p className="text-[28px] font-semibold">Course Content</p>
+                            <div className="flex flex-wrap justify-between gap-2">
+                                <div className="flex gap-2">
                                     <span>{courseContent?.length} section(s)</span>
                                     <span>{totalNoOfLectures} lecture(s)</span>
-                                    <span>{}</span>
+                                    <span>{response?.data?.totalDuration} total length</span>
+                                </div>
+
+                                <div>
+                                    <button className="text-yellow-25" onClick={() => setIsActive([])}>
+                                        Collapse All Section
+                                    </button>
                                 </div>
                             </div>
+                        </div>
+
+                        {/* Course Details Accordion */}
+                        <div className="py-4">
+                            {
+                                courseContent?.map((course, index) => (
+                                    <CourseAccordionBar
+                                        course={course}
+                                        key={index}
+                                        isActive={isActive}
+                                        handleActive={handleIsActive}
+                                    />
+                                ))
+                            }
+                        </div>
+
+                        {/* Author Details */}
+                        <div className="mb-12 py-4">
+                            <p className="text-[28px] font-semibold">Author</p>
+                            <div className="flex items-center gap-4 py-4">
+                                <img src={instructor.image ? instructor.image : `https://api.dicebear.com/10.x/initials/svg?seed=${instructor.firstName}%20${instructor.lastName}`} alt="Author" className="h-14 w-14 rounded-full object-cover" />
+                                <p className="text-lg">{`${instructor.firstName} ${instructor.lastName}`}</p>
+                            </div>
+                            <p className="text-richblack-50">
+                                {instructor?.additionalDetails?.about}
+                            </p>
                         </div>
                     </div>
                 </div>
             </div>
+            <Footer />
+
+            {
+                confirmationModal && <ConfirmationModal modalData={confirmationModal} />
+            }
         </>
     )
 }
