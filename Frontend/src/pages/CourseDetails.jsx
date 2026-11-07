@@ -39,7 +39,6 @@ const CourseDetails = () => {
         ; (async () => {
             try {
                 const responseFromAPI = await fetchCourseDetails(courseId);
-                console.log("fetching course details -> ", responseFromAPI)
                 setResponse(responseFromAPI);
             } catch (error) {
                 console.log("Error at fetching course details -> ", error);

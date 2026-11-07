@@ -9,11 +9,11 @@ import { addToCart } from "../../../slices/cartSlice";
 
 
 const CourseDetailsCard = ({ course, setConfirmationModal, handleBuyCourse }) => {
-  console.log("course at CourseDetailsCard...................................", course);
+  // console.log("course at CourseDetailsCard...................................", course);
   const { thumbnail, courseName, price, studentsEnrolled, instructions } = course.courseDetails;
 
   const { user } = useSelector((state) => state.profile);
-  console.log("user at CourseDetailsCard...................................", user);
+  // console.log("user at CourseDetailsCard...................................", user);
   const { token } = useSelector((state) => state.auth);
   const dispatch = useDispatch();
   const navigate = useNavigate();
