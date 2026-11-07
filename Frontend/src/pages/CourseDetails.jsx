@@ -46,7 +46,7 @@ const CourseDetails = () => {
         })();
     }, [courseId]);
 
-    console.log("Response outside useeffect -> ", response);
+    // console.log("Response outside useeffect -> ", response);
 
 
     // const [totalNoOfLectures, setTotalNoOfLectures] = useState(0);

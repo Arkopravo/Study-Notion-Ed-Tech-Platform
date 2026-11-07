@@ -1,9 +1,11 @@
+/* eslint-disable react-hooks/exhaustive-deps */
+/* eslint-disable react-hooks/set-state-in-effect */
 import { AiOutlineDown } from "react-icons/ai";
 import CourseSubSectionAccordion from "./CourseSubSectionAccordion";
 import { useEffect, useRef, useState } from "react";
 
 const CourseAccordionBar = ({ course, isActive, handleActive }) => {
-    console.log("Course in CourseAccordionBar................................", course);
+    // console.log("Course in CourseAccordionBar................................", course);
     const contentEl = useRef(null);
 
     // Accordian state
@@ -40,6 +42,7 @@ const CourseAccordionBar = ({ course, isActive, handleActive }) => {
             </div>
 
             <div
+                ref={contentEl}
                 className="relative h-0 overflow-hidden bg-richblack-900 transition-[height] duration-[0.35s] ease-[ease]"
                 style={{ height: sectionHeight }}
             >
