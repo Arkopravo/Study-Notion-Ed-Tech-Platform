@@ -18,7 +18,7 @@ const EnrolledCourses = () => {
     ; (async () => {
       try {
         const res = await getUserEnrolledCourses(token); // Getting all the published and the drafted courses
-        // console.log("Response from getUserEnrolledCourses -> ", res);
+        console.log("Response from getUserEnrolledCourses -> ", res);
 
         // Filtering the published course out
         const filterPublishCourse = res.filter((ele) => ele.status !== "Draft");

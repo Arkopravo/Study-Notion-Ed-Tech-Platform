@@ -8,7 +8,7 @@ import {ACCOUNT_TYPE} from "../../../utils/constants";
 import { addToCart } from "../../../slices/cartSlice";
 
 
-const CourseDetailsCard = ({ course, setConfirmationModal, handleBuyCourse }) => {
+const CourseDetailsCard = ({ course, setConfirmationModal, handleBuyCourse, handleAddToCart }) => {
   // console.log("course at CourseDetailsCard...................................", course);
   const { thumbnail, courseName, price, studentsEnrolled, instructions } = course.courseDetails;
 
@@ -23,26 +23,26 @@ const CourseDetailsCard = ({ course, setConfirmationModal, handleBuyCourse }) =>
     toast.success("Link copied to Clipboard");
   };
 
-  const handleAddToCart = () => {
-    if(user && user?.accountType === ACCOUNT_TYPE.INSTRUCTOR) {
-      toast.error("You are an Instructor. You can't buy Course");
-      return;
-    }
+  // const handleAddToCart = () => {
+  //   if(user && user?.accountType === ACCOUNT_TYPE.INSTRUCTOR) {
+  //     toast.error("You are an Instructor. You can't buy Course");
+  //     return;
+  //   }
 
-    if(token) {
-      dispatch(addToCart(course));
-      return;
-    }
+  //   if(token) {
+  //     dispatch(addToCart(course));
+  //     return;
+  //   }
 
-    setConfirmationModal({
-      text1: "You are not logged in!",
-      text2: "Please login to add To Cart",
-      btn1Text: "Login",
-      btn2Text: "Cancel",
-      btn1Handler: () => navigate("/login"),
-      btn2Handler: () => setConfirmationModal(null),
-    })
-  };
+  //   setConfirmationModal({
+  //     text1: "You are not logged in!",
+  //     text2: "Please login to add To Cart",
+  //     btn1Text: "Login",
+  //     btn2Text: "Cancel",
+  //     btn1Handler: () => navigate("/login"),
+  //     btn2Handler: () => setConfirmationModal(null),
+  //   })
+  // };
 
   return (
     <>

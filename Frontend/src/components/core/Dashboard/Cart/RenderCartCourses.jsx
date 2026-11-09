@@ -1,13 +1,17 @@
 import { useDispatch, useSelector } from "react-redux";
-import ReactStars from "react-rating-stars-component";
+import ReactStarsImport from "react-rating-stars-component";
+const ReactStars = ReactStarsImport.default;
 import { FaStar } from "react-icons/fa";
 import { RiDeleteBin6Line } from "react-icons/ri";
 import { removeFromCart } from "../../../../slices/cartSlice";
 
 
+
 const RenderCartCourses = () => {
     const { cart } = useSelector((state) => state.cart);
     const dispatch = useDispatch();
+
+    // console.log("Cart data:", cart);
 
     return (
         <div className="flex flex-1 flex-col">
@@ -62,7 +66,7 @@ const RenderCartCourses = () => {
                                 <RiDeleteBin6Line />
                                 <span>Remove</span>
                             </button>
-                            
+
                             <p className="mb-6 text-3xl font-medium text-yellow-100">
                                 ₹ {course?.price}
                             </p>

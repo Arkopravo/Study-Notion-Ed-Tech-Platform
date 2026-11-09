@@ -14,6 +14,10 @@ import Footer from "../components/common/Footer";
 import ConfirmationModal from "../components/common/ConfirmationModal";
 import Error from "./Error";
 import { BuyCourse } from "../services/operations/studentFeaturesAPI";
+import { addToCart } from "../slices/cartSlice";
+import { ACCOUNT_TYPE } from "../utils/constants";
+import toast from "react-hot-toast";
+import { CgProfile } from "react-icons/cg";
 
 
 
@@ -46,7 +50,7 @@ const CourseDetails = () => {
         })();
     }, [courseId]);
 
-    // console.log("Response outside useeffect -> ", response);
+    console.log("Response outside useeffect -> ", response);
 
 
     // const [totalNoOfLectures, setTotalNoOfLectures] = useState(0);
@@ -101,6 +105,27 @@ const CourseDetails = () => {
         })
     };
 
+    const handleAddToCart = () => {
+        if (user?.accountType === ACCOUNT_TYPE.INSTRUCTOR) {
+            toast.error("You are an Instructor. You can't buy Course");
+            return;
+        }
+
+        if (token) {
+            dispatch(addToCart(response.data.courseDetails));
+            return;
+        }
+
+        setConfirmationModal({
+            text1: "You are not logged in!",
+            text2: "Please login to add To Cart",
+            btn1Text: "Login",
+            btn2Text: "Cancel",
+            btn1Handler: () => navigate("/login"),
+            btn2Handler: () => setConfirmationModal(null),
+        });
+    };
+
     return (
         <>
             <div className="relative w-full bg-richblack-800">
@@ -127,7 +152,7 @@ const CourseDetails = () => {
                             </div>
 
                             <div>
-                                <p>Created By {`${instructor.firstName} ${instructor.lastName}`}</p>
+                                <p>Created By {`${instructor?.firstName} ${instructor?.lastName}`}</p>
                             </div>
 
                             <div className="flex flex-wrap gap-5 text-lg">
@@ -143,13 +168,13 @@ const CourseDetails = () => {
                         <div className="flex w-full flex-col gap-4 border-y border-y-richblack-500 py-4 lg:hidden">
                             <p className="space-x-3 pb-4 text-3xl font-semibold text-richblack-5">Rs. {price}</p>
                             <button className="yellowButton" onClick={handleBuyCourse}>Buy Now</button>
-                            <button className="blackButton">Add to Cart</button>
+                            <button className="blackButton" onClick={handleAddToCart}>Add to Cart</button>
                         </div>
                     </div>
 
                     {/* Courses Card */}
                     <div className="right-4 top-15 mx-auto hidden min-h-150 w-1/3 max-w-102.5 translate-y-24 md:translate-y-0 lg:absolute  lg:block">
-                        <CourseDetailsCard course={response.data} setConfirmationModal={setConfirmationModal} handleBuyCourse={handleBuyCourse} />
+                        <CourseDetailsCard course={response.data} setConfirmationModal={setConfirmationModal} handleBuyCourse={handleBuyCourse} handleAddToCart={handleAddToCart} />
                     </div>
                 </div>
             </div>
@@ -201,8 +226,22 @@ const CourseDetails = () => {
                         <div className="mb-12 py-4">
                             <p className="text-[28px] font-semibold">Author</p>
                             <div className="flex items-center gap-4 py-4">
-                                <img src={instructor.image ? instructor.image : `https://api.dicebear.com/10.x/initials/svg?seed=${instructor.firstName}%20${instructor.lastName}`} alt="Author" className="h-14 w-14 rounded-full object-cover" />
-                                <p className="text-lg">{`${instructor.firstName} ${instructor.lastName}`}</p>
+                                {/* <img src={instructor.image ? instructor.image : `https://api.dicebear.com/10.x/initials/svg?seed=${instructor?.firstName}%20${instructor?.lastName}`} alt="Author" className="h-14 w-14 rounded-full object-cover" /> */}
+
+
+                                {
+                                    instructor?.image ? (
+                                        <img
+                                            src={instructor.image}
+                                            alt="Author"
+                                            className="h-14 w-14 rounded-full object-cover"
+                                        />
+                                    ) : (
+                                        <CgProfile className="h-14 w-14 rounded-full object-cover" />
+                                    )
+                                }
+
+                                <p className="text-lg">{`${instructor?.firstName} ${instructor?.lastName}`}</p>
                             </div>
                             <p className="text-richblack-50">
                                 {instructor?.additionalDetails?.about}

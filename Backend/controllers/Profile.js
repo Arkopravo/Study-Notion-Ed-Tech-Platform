@@ -157,6 +157,8 @@ exports.getEnrolledCourses = async (req, res) => {
     }
     userDetails = userDetails.toObject();
 
+    console.log("userDetails -> ", userDetails);
+
     let SubsectionLength = 0;
     for (let i = 0; i < userDetails.courses.length; i++) {
 
