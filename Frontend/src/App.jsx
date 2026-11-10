@@ -26,18 +26,19 @@ import Settings from './components/core/Dashboard/Settings';
 import EditCourse from './components/core/Dashboard/EditCourse';
 import Catalog from './pages/Catalog';
 import CourseDetails from './pages/CourseDetails';
-
-
+import ViewCourse from './pages/ViewCourse';
+import VideoDetails from './components/core/ViewCourse/VideoDetails';
+import Error from './pages/Error';
 
 
 
 const App = () => {
   const dispatch = useDispatch();
-  const navigate = useNavigate();  
-  const {user} = useSelector((state) => state.profile);
+  const navigate = useNavigate();
+  const { user } = useSelector((state) => state.profile);
 
   useEffect(() => {
-    if(localStorage.getItem("token")) {
+    if (localStorage.getItem("token")) {
       const token = JSON.parse(localStorage.getItem("token"));
       dispatch(getUserDetails(token, navigate));
     }
@@ -75,13 +76,13 @@ const App = () => {
           <PrivateRoute><Dashboard /></PrivateRoute>
         }>
           {/* Route for all users */}
-          <Route path='dashboard/my-profile' element={<MyProfile/>} />
+          <Route path='dashboard/my-profile' element={<MyProfile />} />
 
           {/* Route only for Instructors */}
           {
             user?.accountType === ACCOUNT_TYPE.INSTRUCTOR && (
               <>
-                <Route path='dashboard/instructor' element={<Instructor/>} />
+                <Route path='dashboard/instructor' element={<Instructor />} />
                 <Route path="dashboard/my-courses" element={<MyCourses />} />
                 <Route path="dashboard/add-courses" element={<AddCourse />} />
                 <Route path="/dashboard/edit-course/:courseId" element={<EditCourse />} />
@@ -93,13 +94,32 @@ const App = () => {
           {
             user?.accountType === ACCOUNT_TYPE.STUDENT && (
               <>
-                <Route path='dashboard/enrolled-courses' element={<EnrolledCourses/>} />
+                <Route path='dashboard/enrolled-courses' element={<EnrolledCourses />} />
                 <Route path="dashboard/cart" element={<Cart />} />
               </>
             )
           }
 
-          <Route path='dashboard/settings' element={<Settings/>} />
+          <Route path='dashboard/settings' element={<Settings />} />
+
+          {/* For the watching course lectures */}
+          <Route
+            element={
+              <PrivateRoute>
+                <ViewCourse/>
+              </PrivateRoute>
+            }
+          >
+            {
+              user?.accountType === ACCOUNT_TYPE.STUDENT && (
+                <>
+                  <Route path='view-course/:courseId/section/:sectionId/sub-section/:subSectionId'element={<VideoDetails/>} />
+                </>
+              )
+            }
+          </Route>
+
+          <Route path='*' element={<Error/>} />
         </Route>
       </Routes>
     </div>
