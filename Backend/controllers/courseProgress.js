@@ -1,48 +1,90 @@
 const mongoose = require("mongoose");
-const Section = require("../models/Section");
 const SubSection = require("../models/SubSection");
 const CourseProgress = require("../models/CourseProgress");
 const Course = require("../models/Course");
+const User = require("../models/User");
 
 exports.updateCourseProgress = async (req, res) => {
-  const { courseId, subsectionId } = req.body
-  const userId = req.user.id
+  const { courseId, subsectionId } = req.body;
+  const userId = req.user.id;
 
   try {
-    // Check if the subsection is valid
-    const subsection = await SubSection.findById(subsectionId)
-    if (!subsection) {
-      return res.status(404).json({ error: "Invalid subsection" })
+    if (
+      !mongoose.isValidObjectId(courseId) ||
+      !mongoose.isValidObjectId(subsectionId)
+    ) {
+      return res.status(400).json({ success: false, message: "Invalid course or subsection ID" });
     }
 
-    // Find the course progress document for the user and course
+    const user = await User.findById(userId).select("courses courseProgress");
+    if (!user || !user.courses.some((enrolledCourseId) => enrolledCourseId.equals(courseId))) {
+      return res.status(403).json({ success: false, message: "You are not enrolled in this course" });
+    }
+
+    const [subsection, course] = await Promise.all([
+      SubSection.findById(subsectionId),
+      Course.findOne({ _id: courseId, studentsEnrolled: userId }).populate({
+        path: "courseContent",
+        select: "subSection",
+      }),
+    ]);
+
+    if (!subsection) {
+      return res.status(404).json({ success: false, message: "Invalid subsection" });
+    }
+    if (!course) {
+      return res.status(403).json({ success: false, message: "You are not enrolled in this course" });
+    }
+
+    const subsectionBelongsToCourse = course.courseContent.some((section) =>
+      section.subSection.some((courseSubsectionId) => courseSubsectionId.equals(subsection._id))
+    );
+    if (!subsectionBelongsToCourse) {
+      return res.status(404).json({ success: false, message: "Subsection does not belong to this course" });
+    }
+
     let courseProgress = await CourseProgress.findOne({
       courseID: courseId,
       userId: userId,
-    })
+    });
 
     if (!courseProgress) {
-      // If course progress doesn't exist, create a new one
-      return res.status(404).json({
-        success: false,
-        message: "Course progress Does Not Exist",
-      })
-    } else {
-      // If course progress exists, check if the subsection is already completed
-      if (courseProgress.completedVideos.includes(subsectionId)) {
-        return res.status(400).json({ error: "Subsection already completed" })
+      const linkedProgressIds = user.courseProgress || [];
+      if (linkedProgressIds.length) {
+        courseProgress = await CourseProgress.findOne({
+          _id: { $in: linkedProgressIds },
+          courseID: courseId,
+          userId: { $exists: false },
+        });
       }
 
-      // Push the subsection into the completedVideos array
-      courseProgress.completedVideos.push(subsectionId)
+      if (courseProgress) {
+        courseProgress.userId = userId;
+      } else {
+        courseProgress = await CourseProgress.create({
+          courseID: courseId,
+          userId,
+          completedVideos: [],
+        });
+        await User.updateOne(
+          { _id: userId },
+          { $addToSet: { courseProgress: courseProgress._id } }
+        );
+      }
     }
 
-    // Save the updated course progress
-    await courseProgress.save()
+    if (courseProgress.completedVideos.some((completedSubsectionId) =>
+      completedSubsectionId.equals(subsection._id)
+    )) {
+      return res.status(400).json({ success: false, message: "Subsection already completed" });
+    }
 
-    return res.status(200).json({ message: "Course progress updated" })
+    courseProgress.completedVideos.push(subsection._id);
+    await courseProgress.save();
+
+    return res.status(200).json({ success: true, message: "Course progress updated" });
   } catch (error) {
-    console.error(error)
-    return res.status(500).json({ error: "Internal server error" })
+    console.error(error);
+    return res.status(500).json({ success: false, message: "Internal server error" });
   }
-}
+};

@@ -47,8 +47,8 @@ const CourseReviewModal = ({ setReviewModal }) => {
   }
 
   return (
-    <div className="fixed inset-0 z-[1000] !mt-0 grid h-screen w-screen place-items-center overflow-auto bg-white bg-opacity-10 backdrop-blur-sm">
-      <div className="my-10 w-11/12 max-w-[700px] rounded-lg border border-richblack-400 bg-richblack-800">
+    <div className="fixed inset-0 z-1000 mt-0! grid h-screen w-screen place-items-center overflow-auto bg-white bg-opacity-10 backdrop-blur-sm">
+      <div className="my-10 w-11/12 max-w-175 rounded-lg border border-richblack-400 bg-richblack-800">
         {/* Modal Header */}
         <div className="flex items-center justify-between rounded-t-lg bg-richblack-700 p-5">
           <p className="text-xl font-semibold text-richblack-5">Add Review</p>
@@ -62,7 +62,7 @@ const CourseReviewModal = ({ setReviewModal }) => {
             <img
               src={user?.image}
               alt={user?.firstName + "profile"}
-              className="aspect-square w-[50px] rounded-full object-cover"
+              className="aspect-square w-12.5 rounded-full object-cover"
             />
             <div className="">
               <p className="font-semibold text-richblack-5">
@@ -92,7 +92,7 @@ const CourseReviewModal = ({ setReviewModal }) => {
                 id="courseExperience"
                 placeholder="Add Your Experience"
                 {...register("courseExperience", { required: true })}
-                className="form-style resize-x-none min-h-[130px] w-full"
+                className="form-style resize-x-none min-h-32.5 w-full"
               />
               {errors.courseExperience && (
                 <span className="ml-2 text-xs tracking-wide text-pink-200">
@@ -103,7 +103,7 @@ const CourseReviewModal = ({ setReviewModal }) => {
             <div className="mt-6 flex w-11/12 justify-end gap-x-2">
               <button
                 onClick={() => setReviewModal(false)}
-                className={`flex cursor-pointer items-center gap-x-2 rounded-md bg-richblack-300 py-[8px] px-[20px] font-semibold text-richblack-900`}
+                className={`flex cursor-pointer items-center gap-x-2 rounded-md bg-richblack-300 py-2 px-5 font-semibold text-richblack-900`}
               >
                 Cancel
               </button>
@@ -116,4 +116,4 @@ const CourseReviewModal = ({ setReviewModal }) => {
   )
 }
 
-export default CourseReviewModal
+export default CourseReviewModal;

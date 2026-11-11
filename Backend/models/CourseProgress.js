@@ -5,6 +5,11 @@ const courseProgressSchema = new mongoose.Schema({
         type: mongoose.Schema.Types.ObjectId,
         ref: "Course",
     },
+    userId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+        required: true,
+    },
     completedVideos: [
         {
             type: mongoose.Schema.Types.ObjectId,
