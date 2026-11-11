@@ -102,24 +102,24 @@ const App = () => {
 
           <Route path='dashboard/settings' element={<Settings />} />
 
-          {/* For the watching course lectures */}
-          <Route
-            element={
-              <PrivateRoute>
-                <ViewCourse/>
-              </PrivateRoute>
-            }
-          >
-            {
-              user?.accountType === ACCOUNT_TYPE.STUDENT && (
-                <>
-                  <Route path='view-course/:courseId/section/:sectionId/sub-section/:subSectionId'element={<VideoDetails/>} />
-                </>
-              )
-            }
-          </Route>
+          <Route path='*' element={<Error />} />
+        </Route>
 
-          <Route path='*' element={<Error/>} />
+        {/* For the watching course lectures */}
+        <Route
+          element={
+            <PrivateRoute>
+              <ViewCourse />
+            </PrivateRoute>
+          }
+        >
+          {
+            user?.accountType === ACCOUNT_TYPE.STUDENT && (
+              <>
+                <Route path='view-course/:courseId/section/:sectionId/sub-section/:subSectionId' element={<VideoDetails />} />
+              </>
+            )
+          }
         </Route>
       </Routes>
     </div>

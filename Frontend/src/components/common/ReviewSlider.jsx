@@ -5,7 +5,8 @@ import 'swiper/css/free-mode';
 import 'swiper/css/pagination';
 import "../../App.css"
 import { FaStar } from 'react-icons/fa';
-import ReactStars from "react-rating-stars-component";
+import ReactStarsImport from "react-rating-stars-component";
+const ReactStars = ReactStarsImport.default;
 import { useEffect, useState } from 'react';
 import {apiConnector} from "../../services/apiConnector";
 import {ratingsEndpoints} from "../../services/apis";
