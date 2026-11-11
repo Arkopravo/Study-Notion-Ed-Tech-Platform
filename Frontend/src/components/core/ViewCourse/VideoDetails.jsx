@@ -98,6 +98,7 @@ const VideoDetails = () => {
     const currentSubSectionIndx = courseSectionData[currentSectionIndx].subSection.findIndex((data) => data._id === subSectionId);
 
     if (currentSubSectionIndx !== 0) {
+      // same section previous video
       const prevSubSectionId = courseSectionData[currentSectionIndx].subSection[currentSubSectionIndx - 1]._id;
       navigate(`/view-course/${courseId}/section/${sectionId}/sub-section/${prevSubSectionId}`);
     } else {

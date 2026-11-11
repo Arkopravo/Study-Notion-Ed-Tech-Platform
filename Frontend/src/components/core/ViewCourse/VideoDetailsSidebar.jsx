@@ -93,7 +93,7 @@ const VideoDetailsSidebar = ({ setReviewModal }) => {
                                                 course.subSection.map((topic, i) => (
                                                     <div
                                                         onClick={() => {
-                                                            navigate(`/view-course/${course?._id}/sub-section/${topic?._id}`);
+                                                            navigate(`/view-course/${courseEntireData?._id}/section/${course?._id}/sub-section/${topic?._id}`);
                                                             setVideoBarActive(topic._id);
                                                         }} 
                                                         key={i}
