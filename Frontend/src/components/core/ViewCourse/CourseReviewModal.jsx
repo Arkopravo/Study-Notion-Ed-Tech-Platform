@@ -1,8 +1,12 @@
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { RxCross2 } from "react-icons/rx";
-import ReactStarsImport from "react-rating-stars-component";
-const ReactStars = ReactStarsImport.default;
+
+// import ReactStarsImport from "react-rating-stars-component";
+// const ReactStars = ReactStarsImport.default;
+
+import ReactStarsRating from "react-awesome-stars-rating";
+
 import { useSelector } from "react-redux";
 
 import { createRating } from "../../../services/operations/courseDetailsAPI";
@@ -30,7 +34,7 @@ const CourseReviewModal = ({ setReviewModal }) => {
   }, [])
 
   const ratingChanged = (newRating) => {
-    // console.log(newRating)
+    // console.log("newRating -> ", newRating)
     setValue("courseRating", newRating)
   }
 
@@ -75,7 +79,14 @@ const CourseReviewModal = ({ setReviewModal }) => {
             onSubmit={handleSubmit(onSubmit)}
             className="mt-6 flex flex-col items-center"
           >
-            <ReactStars
+            {/* <ReactStars
+              count={5}
+              onChange={ratingChanged}
+              size={24}
+              activeColor="#ffd700"
+            /> */}
+
+            <ReactStarsRating
               count={5}
               onChange={ratingChanged}
               size={24}

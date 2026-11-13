@@ -159,7 +159,8 @@ const VideoDetails = () => {
                   disabled={loading}
                   onclick={() => {
                     if (playerRef.current) {
-                      playerRef.current.seekTo(0);
+                      playerRef.current.currentTime = 0;
+                      playerRef.current.play();
                       setVideoEnded(false);
                     }
                   }}

@@ -1,6 +1,5 @@
 import { useDispatch, useSelector } from "react-redux";
-import ReactStarsImport from "react-rating-stars-component";
-const ReactStars = ReactStarsImport.default;
+import ReactStarsRating from "react-awesome-stars-rating";
 import { FaStar } from "react-icons/fa";
 import { RiDeleteBin6Line } from "react-icons/ri";
 import { removeFromCart } from "../../../../slices/cartSlice";
@@ -41,7 +40,7 @@ const RenderCartCourses = () => {
                                 <div className="flex items-center gap-2">
                                     <span className="text-yellow-5">4.5</span>
 
-                                    <ReactStars
+                                    {/* <ReactStars
                                         count={5}
                                         value={course?.ratingAndReviews?.length}
                                         size={20}
@@ -49,8 +48,17 @@ const RenderCartCourses = () => {
                                         activeColor="#ffd700"
                                         emptyIcon={<FaStar />}
                                         fullIcon={<FaStar />}
-                                    />
+                                    /> */}
 
+                                    <ReactStarsRating
+                                        value={Number(course?.ratingAndReviews?.length || 0)}
+                                        count={5}
+                                        size={20}
+                                        isEdit={false}
+                                        primaryColor="#ffd700"
+                                        secondaryColor="#d1d5db"
+                                    />
+                                    
                                     <span className="text-richblack-400">
                                         {course?.ratingAndReviews?.length} Ratings
                                     </span>

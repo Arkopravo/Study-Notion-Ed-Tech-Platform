@@ -19,6 +19,7 @@
     "concurrently": "^10.0.5",
     "copy-to-clipboard": "^4.0.2",
     "react": "^19.2.8",
+    "react-awesome-stars-rating": "^1.4.2",
     "react-dom": "^19.2.8",
     "react-dropzone": "^20.1.4",
     "react-hook-form": "^7.91.0",
