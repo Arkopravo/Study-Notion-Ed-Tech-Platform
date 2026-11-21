@@ -37,7 +37,7 @@ exports.auth = async (req, res, next) => {
 exports.isStudent = async (req, res, next) => {
     try {
         if(req.user.accountType !== "Student") {
-            return res.status(500).json({
+            return res.status(403).json({
                 success: false,
                 message: "This is a protected route for Student only",
             });
@@ -57,7 +57,7 @@ exports.isStudent = async (req, res, next) => {
 exports.isInstructor = async (req, res, next) => {
     try {
         if(req.user.accountType !== "Instructor") {
-            return res.status(500).json({
+            return res.status(403).json({
                 success: false,
                 message: "This is a protected route for Instructor only",
             });
