@@ -1,19 +1,19 @@
 import { toast } from "react-hot-toast";
 import { setLoading, setToken } from "../../slices/authSlice";
-import { setUser} from "../../slices/profileSlice.js";
+import { setUser } from "../../slices/profileSlice.js";
 import { resetCart } from "../../slices/cartSlice.js";
-import { apiConnector } from "../apiconnector";
+import { apiConnector } from "../apiConnector.js";
 import { endpoints } from "../apis.js";
 
 const {
     SENDOTP_API,
+    VERIFYOTP_API,
     SIGNUP_API,
     LOGIN_API,
     RESETPASSTOKEN_API,
     RESETPASSWORD_API,
+    LOGOUT_API,
 } = endpoints;
-
-
 
 export function sendotp(email, navigate) {
     return async (dispatch) => {
@@ -40,6 +40,29 @@ export function sendotp(email, navigate) {
         dispatch(setLoading(false));
         toast.dismiss(toastId);
     };
+}
+
+export function verifyotp(email, otp) {
+    return async (dispatch) => {
+        const toastId = toast.loading("Loading...");
+        dispatch(setLoading(true));
+
+        try {
+            const response = await apiConnector("POST", VERIFYOTP_API, {email, otp});
+            if (!response.data.success) {
+                throw new Error(response.data.message);
+            }
+            toast.success("OTP Verified Successfully");
+            return true;
+        } catch(error) {
+            console.log("VERIFYOTP API ERROR............", error);
+            toast.error("Could Not Verify OTP");
+            return false;
+        } finally {
+            dispatch(setLoading(false));
+            toast.dismiss(toastId);
+        }
+    }
 }
 
 export function signUp(
@@ -88,7 +111,10 @@ export function login(email, password, navigate) {
         const toastId = toast.loading("Loading...");
         dispatch(setLoading(true));
         try {
-            const response = await apiConnector("POST", LOGIN_API, { email, password });
+            const response = await apiConnector("POST", LOGIN_API, {
+                email,
+                password,
+            });
             console.log("LOGIN API RESPONSE............", response);
             if (!response.data.success) {
                 throw new Error(response.data.message);
@@ -106,7 +132,10 @@ export function login(email, password, navigate) {
             navigate("/dashboard/my-profile");
         } catch (error) {
             console.log("LOGIN API ERROR............", error);
-            console.log("Error occured at login auth-> ", error?.response?.data?.message || error?.message);
+            console.log(
+                "Error occured at login auth-> ",
+                error?.response?.data?.message || error?.message,
+            );
             toast.error("Login Failed");
         }
         dispatch(setLoading(false));
@@ -114,17 +143,17 @@ export function login(email, password, navigate) {
     };
 }
 
-export function logout(navigate) {
-    return (dispatch) => {
-        dispatch(setToken(null));
-        dispatch(setUser(null));
-        dispatch(resetCart());
-        localStorage.removeItem("token");
-        localStorage.removeItem("user");
-        toast.success("Logged Out");
-        navigate("/");
-    };
-}
+// export function logout(navigate) {
+//     return (dispatch) => {
+//         dispatch(setToken(null));
+//         dispatch(setUser(null));
+//         dispatch(resetCart());
+//         localStorage.removeItem("token");
+//         localStorage.removeItem("user");
+//         toast.success("Logged Out");
+//         navigate("/");
+//     };
+// }
 
 export function resetPassword(password, confirmPassword, token, navigate) {
     return async (dispatch) => {
@@ -158,7 +187,9 @@ export function getPasswordResetToken(email, setEmailSent) {
         const toastId = toast.loading("Loading...");
         dispatch(setLoading(true));
         try {
-            const response = await apiConnector("POST", RESETPASSTOKEN_API, { email });
+            const response = await apiConnector("POST", RESETPASSTOKEN_API, {
+                email,
+            });
             console.log("RESETPASSTOKEN RESPONSE............", response);
             if (!response.data.success) {
                 throw new Error(response.data.message);
@@ -171,5 +202,38 @@ export function getPasswordResetToken(email, setEmailSent) {
         }
         toast.dismiss(toastId);
         dispatch(setLoading(false));
+    };
+}
+
+export function logout(navigate) {
+    return async (dispatch) => {
+        const toastId = toast.loading("Loading...");
+        dispatch(setLoading(true));
+        try {
+            const response = await apiConnector("POST", LOGOUT_API);
+            if (!response.data.success) {
+                throw new Error(response.data.message);
+            }
+        } catch (error) {
+            console.error("LOGOUT API ERROR:", error);
+            toast.error(error.message || "Logout failed");
+        } finally {
+            dispatch(setToken(null));
+            dispatch(setUser(null));
+            dispatch(resetCart());
+            localStorage.removeItem("token");
+            localStorage.removeItem("user");
+            toast.success("Logged Out");
+        }
+        toast.dismiss(toastId);
+        dispatch(setLoading(false));
+
+        setTimeout(() => {
+        if (typeof navigate === "function") {
+          navigate("/", { replace: true });
+        } else {
+          window.location.replace("/");
+        }
+      }, 0);
     };
 }

@@ -3,27 +3,29 @@ import OtpInput from "react-otp-input";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { BiArrowBack } from "react-icons/bi";
-import { sendotp, signUp } from "../services/operations/authAPI";
+import { sendotp, signUp, verifyotp } from "../services/operations/authAPI";
 import { RxCountdownTimer } from "react-icons/rx";
 
 const VerifyEmail = () => {
 
-    const {loading, signupData} = useSelector((state) => state.auth);
+    const { loading, signupData } = useSelector((state) => state.auth);
     const [otp, setOtp] = useState("");
     const dispatch = useDispatch();
     const navigate = useNavigate();
 
     useEffect(() => {
-        if(!signupData) {
+        if (!signupData) {
             navigate("/signup");
         }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
-    const handleOnSubmit = (e) => {
+    const handleOnSubmit = async (e) => {
         e.preventDefault();
-        
-        const {accountType, firstName, lastName, email, password, confirmPassword} = signupData;
+
+        const { accountType, firstName, lastName, email, password, confirmPassword } = signupData;
+        const verified = await dispatch(verifyotp(email, otp));
+        if (!verified) return;
         dispatch(signUp(accountType, firstName, lastName, email, password, confirmPassword, otp, navigate));
     };
 
@@ -48,7 +50,7 @@ const VerifyEmail = () => {
                                     <input
                                         {...props}
                                         placeholder="-"
-                                        style={{boxShadow: "inset 0px -1px 0px rgba(255, 255, 255, 0.18)"}}
+                                        style={{ boxShadow: "inset 0px -1px 0px rgba(255, 255, 255, 0.18)" }}
                                         className="w-12 lg:w-15 border-0 bg-richblack-800 rounded-lg text-richblack-5 aspect-square text-center focus:border-0 focus:outline-2 focus:outline-yellow-50"
                                     />
                                 )}
@@ -68,8 +70,8 @@ const VerifyEmail = () => {
 
                         <div className="mt-6 flex items-center justify-between">
                             <Link to="/signup">
-                                <p className="text-richblack-5 flex items-center gap-x-2"><BiArrowBack/> Back to SignUp</p>
-                            </Link> 
+                                <p className="text-richblack-5 flex items-center gap-x-2"><BiArrowBack /> Back to SignUp</p>
+                            </Link>
 
                             <button
                                 className="flex items-center text-blue-100 gap-x-2"
@@ -79,7 +81,7 @@ const VerifyEmail = () => {
                             </button>
                         </div>
                     </div>
-            )
+                )
             }
         </div>
     )
