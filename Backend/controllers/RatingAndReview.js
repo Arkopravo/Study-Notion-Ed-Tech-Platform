@@ -1,6 +1,7 @@
 const RatingAndReview = require("../models/RatingAndReview");
 const Course = require("../models/Course");
 const mongoose = require("mongoose");
+const { getCache, setCache, deleteCache } = require("../utils/cache");
 
 exports.createRating = async (req, res) => {
     try {
@@ -55,11 +56,15 @@ exports.createRating = async (req, res) => {
         );
         console.log("updated Course Details -> ", updatedCourseDetails);
 
+        await deleteCache(`averageRating:${courseId}`);
+        await deleteCache("ratings:all");
+        await deleteCache("courses:all");
+
         return res.status(200).json({
-                success: true,
-                message: "Rating and Review created successfully",
-                data: ratingReview
-            });
+            success: true,
+            message: "Rating and Review created successfully",
+            data: ratingReview
+        });
     } catch (error) {
         console.log("Error at create Rating controller");
         return res.status(500).json({
@@ -72,13 +77,28 @@ exports.createRating = async (req, res) => {
 
 exports.getAverageRating = async (req, res) => {
     try {
-        const {courseId} = req.body;
+        const { courseId } = req.body;
         if (!courseId) {
             return res.status(400).json({
                 success: false,
                 message: "All fields required",
             });
         }
+
+        const cacheKey = `averageRating:${courseId}`;
+        const cachedRating = await getCache(cacheKey);
+        if (cachedRating !== null) {
+            console.log("Average Rating Cache HIT");
+
+            return res.status(200).json({
+                success: true,
+                message: "Average rating fetched successfully",
+                averageRating: JSON.parse(cachedRating),
+                source: "redis cache",
+            });
+        }
+        console.log("Average Rating Cache MISS");
+
 
         const result = await RatingAndReview.aggregate([
             {
@@ -95,18 +115,25 @@ exports.getAverageRating = async (req, res) => {
                 }
             }
         ]);
-        if (result.length > 0) {
-            return res.status(200).json({
-                success: true,
-                message: "Average rating fetched successfully",
-                averageRating: result[0].averageRating,
-            });
-        }
+
+        const averageRating = result.length > 0
+            ? result[0].averageRating
+            : 0;
+
+
+        await setCache(
+            cacheKey,
+            JSON.stringify(averageRating),
+            300
+        );
 
         return res.status(200).json({
             success: true,
-            message: "No ratings found for this course",
-            averageRating: 0,
+            message: result.length > 0
+                ? "Average rating fetched successfully"
+                : "No ratings found for this course",
+            averageRating,
+            source: "database",
         });
     } catch (error) {
         console.log("Error at getAverage Rating controller");
@@ -122,16 +149,34 @@ exports.getAverageRating = async (req, res) => {
 
 exports.getAllRating = async (req, res) => {
     try {
-        const getAllRating = await RatingAndReview.find().sort({rating: "desc"})
-                                                        .populate({
-                                                            path: "user",
-                                                            select: "firstName lastName email image"
-                                                        })
-                                                        .populate({
-                                                            path: "course",
-                                                            select: "courseName"
-                                                        });
-        if(getAllRating.length === 0) {
+
+        const cacheKey = "ratings:all";
+        const cachedRatings = await getCache(cacheKey);
+
+        if (cachedRatings !== null) {
+            console.log("All Ratings Cache HIT");
+
+            return res.status(200).json({
+                success: true,
+                message: "All ratings fetched successfully",
+                data: JSON.parse(cachedRatings),
+                source: "redis cache",
+            });
+        }
+
+        console.log("All Ratings Cache MISS");
+
+
+        const getAllRating = await RatingAndReview.find().sort({ rating: "desc" })
+            .populate({
+                path: "user",
+                select: "firstName lastName email image"
+            })
+            .populate({
+                path: "course",
+                select: "courseName"
+            });
+        if (getAllRating.length === 0) {
             return res.status(400).json({
                 success: false,
                 message: "No ratings found",
@@ -139,10 +184,15 @@ exports.getAllRating = async (req, res) => {
             });
         }
 
+        await setCache(cacheKey, JSON.stringify(getAllRating), 300)
+
         return res.status(200).json({
             success: true,
-            message: "All ratings fetched successfully",
-            data: getAllRating
+            message: getAllRating.length === 0
+                ? "No ratings found"
+                : "All ratings fetched successfully",
+            data: getAllRating,
+            source: "database"
         });
     } catch (error) {
         console.log("Error at get All Rating controller");

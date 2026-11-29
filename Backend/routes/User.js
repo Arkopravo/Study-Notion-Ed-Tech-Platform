@@ -3,9 +3,11 @@ const express = require("express");
 const router = express.Router();
 
 // Import the required controllers and middleware functions
-const {login, signUp, sendOTP, changePassword} = require("../controllers/Auth");
-const {resetPasswordToken, resetPassword} = require("../controllers/resetPassword");
-const { auth } = require("../middlewares/auth")
+const { login, signUp, changePassword, logout } = require("../controllers/Auth");
+const { resetPasswordToken, resetPassword } = require("../controllers/ResetPassword");
+const { auth } = require("../middlewares/auth");
+const { loginLimiter, otpLimiter } = require("../middlewares/rateLimiter");
+const { sendOtp, verifyOtp } = require("../controllers/Otp");
 
 // Routes for Login, Signup, and Authentication
 
@@ -14,13 +16,17 @@ const { auth } = require("../middlewares/auth")
 // ********************************************************************************************************
 
 // Route for user login
-router.post("/login", login);
+router.post("/login", loginLimiter, login);
 
 // Route for user signup
 router.post("/signup", signUp);
 
+// Route for user logout
+router.post("/logout", logout);
+
 // Route for sending OTP to the user's email
-router.post("/sendotp", sendOTP);
+router.post("/sendotp", otpLimiter, sendOtp);
+router.post("/verifyotp", otpLimiter, verifyOtp);
 
 // Route for Changing the password
 router.post("/changepassword", auth, changePassword);

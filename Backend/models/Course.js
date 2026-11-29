@@ -24,17 +24,17 @@ const courseSchema = new mongoose.Schema({
         {
             type: mongoose.Schema.Types.ObjectId,
             ref: "Section",
-        }
+        },
     ],
     ratingAndReviews: [
         {
             type: mongoose.Schema.Types.ObjectId,
             ref: "RatingAndReview",
-        }
+        },
     ],
     instructions: {
-		type: [String],
-	},
+        type: [String],
+    },
     price: {
         type: Number,
         required: true,
@@ -55,13 +55,13 @@ const courseSchema = new mongoose.Schema({
         {
             type: mongoose.Schema.Types.ObjectId,
             ref: "User",
-        }
+        },
     ],
     status: {
-		type: String,
-		enum: ["Draft", "Published"],
-	},
-    createdAt: {type: Date, default: Date.now()}
+        type: String,
+        enum: ["Draft", "Published"],
+    },
+    createdAt: { default: Date.now },
 });
 
 module.exports = mongoose.model("Course", courseSchema);

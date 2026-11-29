@@ -5,6 +5,7 @@ const emailTemplate = require("../mail/templates/emailVerificationTemplate");
 const OTPSchema = new mongoose.Schema({
     email: {
         type: String,
+        lowercase: true,
         trim: true,
         required: true,
     },
@@ -16,7 +17,15 @@ const OTPSchema = new mongoose.Schema({
         type: Date,
         default: Date.now,
         expires: 5 * 60,    // The document will be automatically deleted after 5 minutes of its creation time
-    }
+    },
+    verifiedAt: {
+        type: Date,
+        default: null,
+    },
+    attempts: {
+        type: Number,
+        default: 0,
+    },
 });
 
 
@@ -64,9 +73,9 @@ async function sendVerificationEmail(email, otp) {
 // }) 
 
 
-OTPSchema.pre("save", async function() {
+OTPSchema.pre("save", async function () {
     try {
-        console.log("New document being saved to database");
+        console.log("New document being saved to database.....");
 
         if (this.isNew) {
             await sendVerificationEmail(this.email, this.otp);

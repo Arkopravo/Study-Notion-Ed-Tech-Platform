@@ -1,4 +1,5 @@
 const Category = require("../models/Category");
+const { setCache, getCache, deleteCache } = require("../utils/cache");
 
 exports.createCategory = async (req, res) => {
     try {
@@ -15,6 +16,9 @@ exports.createCategory = async (req, res) => {
             description: description,
         });
         console.log("Category Details -> ", CategoryDetails);
+
+        // Invalidate Redis cache
+        await deleteCache(cacheKey);
 
         return res.status(200).json({
             success: true,
@@ -38,7 +42,35 @@ exports.showAllCategories = async (req, res) => {
         //     { name: true, description: true }
         // );
 
+        // redis cache
+        const cacheKey = "categories:all";
+        // Check Redis cache
+        const cachedCategories = await getCache(cacheKey);
+        // If cache exists, return cached data
+        if (cachedCategories !== null) {
+            console.log("Category Cache HIT");
+
+            return res.status(200).json({
+                success: true,
+                message: "All Categories fetched successfully",
+                data: JSON.parse(cachedCategories), // Redis stores the cached data as a string. However, Category.find() returns MongoDB documents.
+                source: "redis cache",
+            });
+        }
+        console.log("Category Cache MISS");
+
+
         const allCategories = await Category.find();
+
+
+        // Store the result in Redis
+        await setCache(
+            cacheKey,
+            JSON.stringify(allCategories),  // Redis stores the cached data as a string. However, Category.find() returns MongoDB documents.
+            300
+        );
+
+
 
         return res.status(200).json({
             success: true,

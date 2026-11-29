@@ -2,9 +2,14 @@ const Course = require("../models/Course");
 const Category = require("../models/Category");
 const User = require("../models/User");
 const SubSection = require("../models/SubSection");
+const Section = require("../models/Section");
 const { uploadImageToCloudinary } = require("../utils/imageUploader");
 const CourseProgress = require("../models/CourseProgress");
-const {convertSecondsToDuration} = require('../utils/secToDuration');
+const { convertSecondsToDuration } = require('../utils/secToDuration');
+const { getCache, setCache, deleteCache } = require("../utils/cache");
+
+// redis cache 
+const cacheKey = "courses:all";
 
 
 exports.createCourse = async (req, res) => {
@@ -83,6 +88,9 @@ exports.createCourse = async (req, res) => {
       { returnDocument: 'after' }
     );
 
+    // delete cache
+    await deleteCache(cacheKey);
+
     return res.status(200).json({
       success: true,
       message: "Course created successfully",
@@ -100,6 +108,21 @@ exports.createCourse = async (req, res) => {
 
 exports.getAllCourses = async (req, res) => {
   try {
+    // check redis
+    const cachedCourses = await getCache(cacheKey);
+    // return cached data if available
+    if(cachedCourses !== null) {
+      console.log("Cache HIT");
+      return res.status(200).json({
+        success: true,
+        message: "All courses fetched successfully",
+        data: cachedCourses,
+        source: "redis cache"
+      })
+    }
+    console.log("Cache MISS");
+
+
     const allCourse = await Course.find(
       {},
       {
@@ -112,10 +135,17 @@ exports.getAllCourses = async (req, res) => {
       }
     ).populate("instructor").exec();
 
+
+    // Store the fetched courses in Redis
+    await setCache(cacheKey, allCourse, 300); // 5 mins = 300 seconds
+
+
+
     return res.status(200).json({
       success: true,
       message: "All  courses fetched successfully",
       data: allCourse,
+      source: "mongodb",
     });
   } catch (error) {
     console.log("Error at get All Courses controller");
@@ -262,6 +292,9 @@ exports.editCourse = async (req, res) => {
       })
       .exec();
 
+    // delete cache
+    await deleteCache(cacheKey);
+
     res.json({
       success: true,
       message: "Course updated successfully",
@@ -406,11 +439,15 @@ exports.deleteCourse = async (req, res) => {
       }
 
       // Delete the section
-      await Section.findByIdAndDelete(sectionId)
+      await Section.findByIdAndDelete(sectionId);
     }
 
     // Delete the course
-    await Course.findByIdAndDelete(courseId)
+    await Course.findByIdAndDelete(courseId);
+
+
+    // delete cache
+    await deleteCache(cacheKey);
 
     return res.status(200).json({
       success: true,

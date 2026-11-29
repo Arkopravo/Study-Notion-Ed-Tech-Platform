@@ -1,6 +1,6 @@
 const User = require("../models/User");
 const OTP = require("../models/OTP");
-const OTPGenerator = require("otp-generator");
+// const OTPGenerator = require("otp-generator");
 const bcrypt = require("bcrypt");
 const Profile = require("../models/Profile");
 const jwt = require("jsonwebtoken");
@@ -8,65 +8,66 @@ const mailSender = require("../utils/mailSender");
 const { passwordUpdate } = require("../mail/templates/passwordUpdate");
 
 // send OTP
-exports.sendOTP = async (req, res) => {
-  try {
-    const { email } = req.body;
-    if (!email) {
-      return res.status(400).json({
-        success: false,
-        message: "Email is required",
-      });
-    }
-    const normalizeEmail = email.trim().toLowerCase();
+// exports.sendOTP = async (req, res) => {
+//   try {
+//     const { email } = req.body;
+//     if (!email) {
+//       return res.status(400).json({
+//         success: false,
+//         message: "Email is required",
+//       });
+//     }
+//     const normalizeEmail = email.trim().toLowerCase();
 
-    const checkUserPresent = await User.findOne({ email: normalizeEmail });
-    if (checkUserPresent) {
-      return res.status(401).json({
-        success: false,
-        message: "User exists. Please Login",
-      });
-    }
+//     const checkUserPresent = await User.findOne({ email: normalizeEmail });
+//     if (checkUserPresent) {
+//       return res.status(401).json({
+//         success: false,
+//         message: "User exists. Please Login",
+//       });
+//     }
 
-    let otp = OTPGenerator.generate(6, {
-      upperCaseAlphabets: false,
-      lowerCaseAlphabets: false,
-      specialChars: false,
-    });
-    console.log("OTP generated = ", otp);
+//     let otp = OTPGenerator.generate(6, {
+//       upperCaseAlphabets: false,
+//       lowerCaseAlphabets: false,
+//       specialChars: false,
+//     });
+//     console.log("OTP generated = ", otp);
 
-    // check if this otp already exists
-    let result = await OTP.findOne({ otp: otp });
-    while (result) {
-      otp = OTPGenerator.generate(6, {
-        upperCaseAlphabets: false,
-        lowerCaseAlphabets: false,
-        specialChars: false,
-      });
-      result = await OTP.findOne({ otp: otp });
-    }
-    console.log("Result -> ", result);
+//     // check if this otp already exists
+//     let result = await OTP.findOne({ otp: otp });
+//     while (result) {
+//       otp = OTPGenerator.generate(6, {
+//         upperCaseAlphabets: false,
+//         lowerCaseAlphabets: false,
+//         specialChars: false,
+//       });
+//       result = await OTP.findOne({ otp: otp });
+//     }
+//     console.log("Result -> ", result);
 
-    const otpPayload = { email: normalizeEmail, otp };
+//     const otpPayload = { email: normalizeEmail, otp };
 
-    const otpBody = await OTP.create(otpPayload);
-    console.log("OTP Body = ", otpBody);
+//     const otpBody = await OTP.create(otpPayload);
+//     console.log("OTP Body = ", otpBody);
 
-    res.status(200).json({
-      success: true,
-      message: "OTP sent successfully",
-      otp,
-    });
-  } catch (error) {
-    console.log("Error at send otp auth controller");
-    return res.status(500).json({
-      success: false,
-      message: "Failed to send OTP. Please try again",
-      error: error.message,
-    });
-  }
-};
+//     res.status(200).json({
+//       success: true,
+//       message: "OTP sent successfully",
+//       otp,
+//     });
+//   } catch (error) {
+//     console.log("Error at send otp auth controller");
+//     return res.status(500).json({
+//       success: false,
+//       message: "Failed to send OTP. Please try again",
+//       error: error.message,
+//     });
+//   }
+// };
 
 // sign up
+const allowedRoles = ["Student", "Instructor"];
 exports.signUp = async (req, res) => {
   try {
     const {
@@ -77,15 +78,13 @@ exports.signUp = async (req, res) => {
       confirmPassword,
       accountType,
       contactNumber,
-      otp,
     } = req.body;
     if (
       !firstName ||
       !lastName ||
       !email ||
       !password ||
-      !confirmPassword ||
-      !otp
+      !confirmPassword
     ) {
       return res.status(403).json({
         success: false,
@@ -100,37 +99,68 @@ exports.signUp = async (req, res) => {
       });
     }
 
+    if (!allowedRoles.includes(accountType)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid account type."
+      });
+    }
+
     const normalizedEmail = email.trim().toLowerCase();
     let existingUser = await User.findOne({ email: normalizedEmail });
     if (existingUser) {
       return res.status(400).json({
         success: false,
-        message: "User already exixts",
+        message: "User already exists",
       });
     }
 
-    let recentOTP = await OTP.find({ email: normalizedEmail })
-      .sort({ createdAt: -1 })
-      .limit(1);
-    console.log("Recent OTP = ", recentOTP);
-    if (recentOTP.length === 0) {
+    // let recentOTP = await OTP.find({ email: normalizedEmail })
+    //   .sort({ createdAt: -1 })
+    //   .limit(1);
+    // console.log("Recent OTP = ", recentOTP);
+    // if (recentOTP.length === 0) {
+    //   return res.status(400).json({
+    //     success: false,
+    //     message: "OTP not found",
+    //   });
+    // }
+
+    // if (otp !== recentOTP[0].otp) {
+    //   return res.status(400).json({
+    //     success: false,
+    //     message: "OTP doesnot match",
+    //   });
+    // }
+
+    let otpRecord = await OTP.findOne({ email: normalizedEmail });
+    if (!otpRecord) {
       return res.status(400).json({
         success: false,
-        message: "OTP not found",
+        message: "OTP not found. Please request a new one.",
       });
     }
 
-    if (otp !== recentOTP[0].otp) {
+    const OTP_VALIDITY_MS = 5 * 60 * 1000;
+    const isExpired = Date.now() - otpRecord.createdAt.getTime() >= OTP_VALIDITY_MS;
+    if (isExpired) {
+      await OTP.deleteOne({ _id: otpRecord._id });
+
       return res.status(400).json({
         success: false,
-        message: "OTP doesnot match",
+        message: "OTP has expired. Please request a new one.",
       });
     }
+
+    if (!otpRecord.verifiedAt) {
+      return res.status(400).json({
+        success: false,
+        message: "Please verify your email before signing up.",
+      });
+    }
+
 
     const hashedPassword = await bcrypt.hash(password, 10);
-
-    let approved = "";
-    approved === "Instructor" ? (approved = false) : (approved = true);
 
     let profileDetails = await Profile.create({
       gender: null,
@@ -142,13 +172,15 @@ exports.signUp = async (req, res) => {
     const user = await User.create({
       firstName,
       lastName,
-      email,
+      email: normalizedEmail,
       password: hashedPassword,
       additionalDetails: profileDetails._id,
       accountType,
       contactNumber,
       image: `https://api.dicebear.com/10.x/initials/svg?seed=${firstName}%20${lastName}`,
     });
+
+    await OTP.deleteOne({ _id: otpRecord._id });
 
     const safeUser = {
       _id: user._id,
@@ -160,8 +192,6 @@ exports.signUp = async (req, res) => {
       contactNumber: user.contactNumber,
       image: user.image,
     };
-
-    // To do: delete otp after expiry
 
     return res.status(200).json({
       success: true,
@@ -292,7 +322,7 @@ exports.changePassword = async (req, res) => {
         user.email,
         passwordUpdate(
           user.email,
-          `Password updated successfully for ${updatedUserDetails.firstName} ${updatedUserDetails.lastName}`,
+          `Password updated successfully for ${user.firstName} ${user.lastName}`,
         ),
       );
       console.log("Password update mail response:", mailResponse);
@@ -315,6 +345,24 @@ exports.changePassword = async (req, res) => {
       success: false,
       message: "Failed to Change password. Please try again",
       error: error.message,
+    });
+  }
+};
+
+// logout
+exports.logout = async (req, res) => {
+  try {
+    res.clearCookie("token", { httpOnly: true });
+
+    return res.status(200).json({
+      success: true,
+      message: "Logged Out Successfully",
+    });
+  } catch (error) {
+    console.error("Logout error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Logout failed",
     });
   }
 };
