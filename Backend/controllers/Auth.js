@@ -7,6 +7,17 @@ const jwt = require("jsonwebtoken");
 const mailSender = require("../utils/mailSender");
 const { passwordUpdate } = require("../mail/templates/passwordUpdate");
 
+
+const isProduction = process.env.NODE_ENV === "production";
+
+const authCookieOptions = {
+  httpOnly: true,
+  secure: isProduction,
+  sameSite: isProduction ? "none" : "lax",
+  path: "/",
+};
+
+
 // send OTP
 // exports.sendOTP = async (req, res) => {
 //   try {
@@ -251,9 +262,14 @@ exports.login = async (req, res) => {
     existingUser.password = undefined;
 
     // create cookies
+    // const options = {
+    //   expires: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
+    //   httpOnly: true,
+    // };
+
     const options = {
-      expires: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
-      httpOnly: true,
+      ...authCookieOptions,
+      expires: new Date(Date.now() + 24 * 60 * 60 * 1000),
     };
 
     return res.cookie("token", token, options).status(200).json({
@@ -352,7 +368,9 @@ exports.changePassword = async (req, res) => {
 // logout
 exports.logout = async (req, res) => {
   try {
-    res.clearCookie("token", { httpOnly: true });
+    // res.clearCookie("token", { httpOnly: true });
+
+    res.clearCookie("token", authCookieOptions);
 
     return res.status(200).json({
       success: true,
