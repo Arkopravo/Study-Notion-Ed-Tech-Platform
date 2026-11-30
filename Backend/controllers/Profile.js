@@ -66,11 +66,24 @@ exports.deleteAccount = async (req, res) => {
       });
     }
 
+    // unenroll user from enrolled courses
+    await Course.updateMany(
+      { studentsEnrolled: id },
+      { $pull: { studentsEnrolled: id } }
+    );
+    
+    // Remove their progress, including progress IDs stored on their user record.
+    await CourseProgress.deleteMany({
+      $or: [
+        { userId: id },
+        { _id: { $in: userDetails.courseProgress || [] } },
+      ],
+    });
+
     await Profile.findByIdAndDelete({ _id: userDetails.additionalDetails });
 
     await User.findByIdAndDelete({ _id: id });
 
-    // To do: unenroll user from enrolled courses
     // To do: schedule delete task
     // To do: cronjob - schedule task
 
@@ -139,16 +152,16 @@ exports.getEnrolledCourses = async (req, res) => {
     const userId = req.user.id;
 
     let userDetails = await User.findOne({
-                                          _id: userId,
-                                        }).populate({
-                                            path: "courses",
-                                            populate: {
-                                              path: "courseContent",
-                                              populate: {
-                                                path: "subSection",
-                                              },
-                                            },
-                                          }).exec();
+      _id: userId,
+    }).populate({
+      path: "courses",
+      populate: {
+        path: "courseContent",
+        populate: {
+          path: "subSection",
+        },
+      },
+    }).exec();
     if (!userDetails) {
       return res.status(400).json({
         success: false,
@@ -164,7 +177,7 @@ exports.getEnrolledCourses = async (req, res) => {
 
       let totalDurationInSeconds = 0;
       SubsectionLength = 0;
-      
+
       for (let j = 0; j < userDetails.courses[i].courseContent.length; j++) {
         totalDurationInSeconds += userDetails.courses[i].courseContent[j].subSection.reduce((acc, curr) => acc + parseInt(curr.timeDuration), 0);
         userDetails.courses[i].totalDuration = convertSecondsToDuration(totalDurationInSeconds);

@@ -50,7 +50,7 @@ const userSchema = new mongoose.Schema({
     courseProgress: [
         {
             type: mongoose.Schema.Types.ObjectId,
-            ref: "Course"
+            ref: "CourseProgress"
         }
     ],
 }, { timestamps: true });

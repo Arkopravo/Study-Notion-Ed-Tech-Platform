@@ -248,7 +248,7 @@ exports.deleteSubSection = async (req, res) => {
 
 exports.getAllSubSection = async (req, res) => {
     try {
-        const getAllSubSectionDetails = await Subsection.find();
+        const getAllSubSectionDetails = await SubSection.find();
         if (getAllSubSectionDetails.length === 0) {
             return res.status(404).json({
                 success: false,

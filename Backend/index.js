@@ -15,23 +15,32 @@ const cors = require("cors");
 
 const fileUpload = require("express-fileupload");
 
+const securityMiddleware = require("./middlewares/security");
+const os = require("node:os");
+
+
+app.use(securityMiddleware);
 
 const PORT = process.env.PORT || 4000;
 
-app.use(express.json());
 app.use(cookieParser());
 app.use(
     cors({
-        origin: "http://localhost:5173",
+        origin: process.env.FRONTEND_URL,
         credentials: true
     })
 )
-app.use(
-    fileUpload({
-        useTempFiles: true,
-        tempFileDir: "/tmp/"
-    })
-)
+// app.use(
+//     fileUpload({
+//         useTempFiles: true,
+//         tempFileDir: "/tmp/"
+//     })
+// )
+
+app.use(fileUpload({
+    useTempFiles: true,
+    tempFileDir: os.tmpdir(),
+}));
 
 db.connect();
 cloudinaryConnect();

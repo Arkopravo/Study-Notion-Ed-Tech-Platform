@@ -2,6 +2,7 @@ const User = require("../models/User");
 const mailSender = require("../utils/mailSender");
 const crypto = require('crypto');
 const bcrypt = require('bcrypt');
+require("dotenv").config();
 
 
 exports.resetPasswordToken = async (req, res) => {
@@ -34,7 +35,8 @@ exports.resetPasswordToken = async (req, res) => {
         );
 
         // To Do: change the front end url to env file and use process.env
-        const url = `http://localhost:5173/update-password/${token}`;
+        // const url = `http://localhost:5173/update-password/${token}`;
+        const url = `${process.env.FRONTEND_URL}/update-password/${token}`;
 
         await mailSender(normalizeEmail, "Password reset link", `Link: ${url}`);
 
