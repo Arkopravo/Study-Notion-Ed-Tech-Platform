@@ -24,12 +24,25 @@ app.use(securityMiddleware);
 const PORT = process.env.PORT || 4000;
 
 app.use(cookieParser());
-app.use(
-    cors({
-        origin: process.env.FRONTEND_URL,
-        credentials: true
-    })
-)
+
+const allowedOrigins = [
+    "http://localhost:5173",
+    "https://study-notion-ed-tech-platform-lovat.vercel.app/",
+];
+
+app.use(cors({
+    origin: allowedOrigins,
+    credentials: true,
+}));
+
+// app.use(
+//     cors({
+//         origin: process.env.FRONTEND_URL,
+//         credentials: true
+//     })
+// )
+
+
 // app.use(
 //     fileUpload({
 //         useTempFiles: true,
