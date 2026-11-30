@@ -1,5 +1,5 @@
 import toast from "react-hot-toast";
-import { apiConnector } from "../apiconnector";
+import { apiConnector } from "../apiConnector";
 import { settingsEndpoints } from "../apis";
 import { setUser } from "../../slices/profileSlice";
 import { logout } from "./authAPI";
