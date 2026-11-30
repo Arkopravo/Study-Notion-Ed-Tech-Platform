@@ -1,7 +1,20 @@
 require("dotenv").config();
 const express = require("express");
+
+
 const app = express();
 app.use(express.json());
+
+const cors = require("cors");
+const allowedOrigins = [
+    "http://localhost:5173",
+    "https://study-notion-ed-tech-platform-lovat.vercel.app",
+];
+
+app.use(cors({
+    origin: allowedOrigins,
+    credentials: true,
+}));
 
 const userRoutes = require("./routes/User");
 const profileRoutes = require("./routes/Profile");
@@ -11,7 +24,6 @@ const contactUsRoute = require("./routes/Contact");
 const {cloudinaryConnect} = require("./config/cloudinary");
 const db = require("./config/database");
 const cookieParser = require("cookie-parser");
-const cors = require("cors");
 
 const fileUpload = require("express-fileupload");
 
@@ -24,16 +36,6 @@ app.use(securityMiddleware);
 const PORT = process.env.PORT || 4000;
 
 app.use(cookieParser());
-
-const allowedOrigins = [
-    "http://localhost:5173",
-    "https://study-notion-ed-tech-platform-lovat.vercel.app/",
-];
-
-app.use(cors({
-    origin: allowedOrigins,
-    credentials: true,
-}));
 
 // app.use(
 //     cors({
