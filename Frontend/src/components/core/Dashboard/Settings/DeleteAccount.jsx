@@ -2,7 +2,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { deleteProfile } from '../../../../services/operations/SettingsAPI';
 import { FiTrash2 } from 'react-icons/fi';
-import ConfirmationModal from '../../../common/confirmationModal';
+import ConfirmationModal from '../../../common/ConfirmationModal';
 import { useState } from 'react';
 
 const DeleteAccount = () => {

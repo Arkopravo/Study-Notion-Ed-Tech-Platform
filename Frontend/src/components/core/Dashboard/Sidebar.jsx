@@ -5,7 +5,7 @@ import { sidebarLinks } from "../../../data/dashboard-links";
 import SidebarLink from "./SidebarLink";
 import { logout } from "../../../services/operations/authAPI";
 import { VscSignOut } from "react-icons/vsc";
-import ConfirmationModal from "../../common/confirmationModal";
+import ConfirmationModal from "../../common/ConfirmationModal";
 
 
 const Sidebar = () => {

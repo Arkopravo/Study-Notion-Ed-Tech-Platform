@@ -6,7 +6,7 @@ import { RiDeleteBin6Line } from "react-icons/ri";
 import { AiFillCaretDown } from "react-icons/ai";
 import { FaPlus } from "react-icons/fa";
 import SubSectionModal from './SubSectionModal';
-import ConfirmationModal from '../../../../common/confirmationModal';
+import ConfirmationModal from '../../../../common/ConfirmationModal';
 import { deleteSection, deleteSubSection } from '../../../../../services/operations/courseDetailsAPI';
 import { setCourse } from '../../../../../slices/courseSlice';
 
