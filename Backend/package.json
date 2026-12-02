@@ -30,7 +30,8 @@
     "nodemailer": "^10.6.1",
     "nodemon": "^3.1.14",
     "otp-generator": "^4.0.1",
-    "razorpay": "^2.9.8"
+    "razorpay": "^2.9.8",
+    "resend": "^6.41.0"
   },
   "allowScripts": {
     "bcrypt@6.0.0": true

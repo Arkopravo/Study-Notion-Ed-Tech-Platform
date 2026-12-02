@@ -34,37 +34,48 @@
 
 
 
-
-
-const nodemailer = require("nodemailer");
-
-const transporter = nodemailer.createTransport({
-    host: process.env.SMTP_HOST,
-    port: 587,
-    secure: false,
-    auth: {
-        user: process.env.SMTP_USER,
-        pass: process.env.SMTP_PASS?.replace(/\s+/g, ""),
-    },
-    connectionTimeout: 10000,
-    greetingTimeout: 10000,
-    socketTimeout: 20000,
-});
-
 const mailSender = async (email, title, body) => {
     try {
-        const info = await transporter.sendMail({
-            from: `Ed-Tech Platform <${process.env.SMTP_USER}>`,
-            to: email,
-            subject: title,
-            html: body,
-        });
+        const response = await fetch(
+            "https://api.brevo.com/v3/smtp/email",
+            {
+                method: "POST",
+                headers: {
+                    "accept": "application/json",
+                    "api-key": process.env.BREVO_API_KEY,
+                    "content-type": "application/json",
+                },
+                body: JSON.stringify({
+                    sender: {
+                        name: "StudyNotion",
+                        email: process.env.BREVO_SENDER_EMAIL,
+                    },
+                    to: [
+                        {
+                            email: email,
+                        },
+                    ],
+                    subject: title,
+                    htmlContent: body,
+                }),
+            }
+        );
 
-        console.log("Email sent:", info.messageId);
-        return info;
+        const result = await response.json();
+
+        if (!response.ok) {
+            console.error("Brevo API Error:", result);
+            throw new Error(
+                result.message || "Email sending failed"
+            );
+        }
+
+        console.log("Email sent successfully:", result.messageId);
+
+        return result;
 
     } catch (error) {
-        console.error("Mail sending failed:", error);
+        console.error("Error while sending mail:", error);
         throw error;
     }
 };
